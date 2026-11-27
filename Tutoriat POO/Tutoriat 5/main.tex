@@ -1,0 +1,266 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{geometry}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 4\\Recapitulare si Exercitii}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Tutoriat 6: Funcții Virtuale Pure, Clase Abstracte și Interfețe}
+
+\subsection{Funcții virtuale pure și Clase abstracte}
+
+În tutoriatul anterior am văzut cum cuvântul cheie \texttt{virtual} ne ajută să apelăm metoda din clasa derivată atunci când folosim upcasting. Totuși, există situații în care o metodă din clasa de bază nu are sens să aibă o implementare concretă.
+
+De exemplu, dacă avem o clasă de bază \texttt{FormaGeometrica} cu o metodă \texttt{arie()}, nu putem calcula aria unei forme generice fără să știm ce formă este.
+
+Pentru a rezolva această problemă, în C++ folosim \textbf{funcții virtuale pure}. Sintaxa presupune adăugarea lui \texttt{= 0} la finalul declarației metodei:
+
+\begin{verbatim}
+class FormaGeometrica {
+public:
+    virtual double arie() = 0; // functie virtuala pura
+    virtual ~FormaGeometrica() {}
+};
+\end{verbatim}
+
+\textbf{Definiție:} O clasă care conține cel puțin o funcție virtuală pură se numește \textbf{clasă abstractă}.
+
+Iată câteva reguli esențiale despre clasele abstracte:
+\begin{itemize}
+    \item Nu putem crea obiecte direct dintr-o clasă abstractă (nu o putem instanția).
+    \item Putem crea \textbf{pointeri} sau \textbf{referințe} de tipul clasei abstracte (pentru polimorfism și upcasting).
+    \item Orice clasă derivată dintr-o clasă abstractă este obligată să suprascrie (implementeze) toate funcțiile virtuale pure. În caz contrar, clasa derivată devine și ea abstractă!
+\end{itemize}
+
+\textbf{Exemplu complet}
+
+\begin{verbatim}
+#include <iostream>
+using namespace std;
+
+class Forma {
+public:
+    virtual void deseneaza() = 0;
+    virtual ~Forma() {}
+};
+
+class Cerc : public Forma {
+public:
+    void deseneaza() {
+        cout << "Desenez un cerc\n";
+    }
+};
+
+class Patrat : public Forma {
+public:
+    void deseneaza() {
+        cout << "Desenez un patrat\n";
+    }
+};
+
+
+int main() {
+    // Forma f; // EROARE: nu putem instantia o clasa abstracta
+
+    Forma* forme[2]; // CORECT: vector de pointeri la clasa de baza
+    forme[0] = new Cerc();
+    forme[1] = new Patrat();
+
+    for (int i = 0; i < 2; ++i) {
+        forme[i]->deseneaza();
+    }
+
+    for (int i = 0; i < 2; ++i) {
+        delete forme[i];
+    }
+    return 0;
+}
+\end{verbatim}
+
+\textbf{Obs.} Chiar dacă o funcție este virtuală pură, ea poate avea totuși o implementare definită în afara clasei (caz folosit mai rar, când vrem un comportament default pe care derivatele să îl poată apela explicit prin operatorul de rezoluție \texttt{Forma::deseneaza()}).
+
+\subsection{Interfețe în C++}
+
+Spre deosebire de alte limbaje (precum Java sau C\#), C++ nu are un cuvânt cheie dedicat numit \texttt{interface}. În schimb, conceptul de \textbf{interfață} este simulat folosind o clasă abstractă cu proprietăți stricte:
+
+\begin{itemize}
+    \item Nu are atribute (date membre).
+    \item Toate metodele ei sunt \textbf{funcții virtuale pure} și publice.
+    \item Are un destructor virtual.
+\end{itemize}
+
+O interfață funcționează ca un \textbf{contract}: orice clasă care moștenește interfața garantează că va implementa toate metodele declarate în ea.
+
+\begin{verbatim}
+class IPrintabil { // Conventie: numele incepe cu 'I'
+public:
+    virtual void print() const = 0;
+    virtual ~IPrintabil() {}
+};
+
+class Factura : public IPrintabil {
+public:
+    void print() const {
+        cout << "Printez factura...\n";
+    }
+};
+\end{verbatim}
+
+\textbf{De ce sunt utile?} Deoarece C++ permite moștenirea multiplă, o clasă poate moșteni o singură clasă de bază concretă (pentru a evita Problema Diamantului), dar poate implementa oricâte interfețe are nevoie, fără riscuri de ambiguitate a datelor.
+
+\subsection{Cuvintele cheie \texttt{override} și \texttt{final} (C++11)}
+
+Atunci când lucrăm cu ierarhii mari de clase, este foarte ușor să greșim semnătura unei metode pe care vrem să o suprascriem (de exemplu, uităm un \texttt{const} sau greșim tipul unui parametru). Compilatorul nu va da eroare, ci va considera că am creat o metodă nouă, stricând polimorfismul.
+
+\begin{minipage}{0.48\textwidth}
+\begin{verbatim}
+class Baza {
+public:
+    virtual void afisare(int x) const {
+        cout << x;
+    }
+};
+
+class Derivata : public Baza {
+public:
+    // Am uitat 'const'!
+    // Nu suprascrie, ci ascunde metoda!
+    void afisare(int x) {
+        cout << x * 2;
+    }
+};
+\end{verbatim}
+\centerline{\textbf{Fără override (wrong way)}}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\begin{verbatim}
+class Baza {
+public:
+    virtual void afisare(int x) const {
+        cout << x;
+    }
+};
+
+class Derivata : public Baza {
+public:
+    // Compilatorul ne avertizeaza imediat
+    // daca semnatura nu coincide!
+    void afisare(int x) const override {
+        cout << x * 2;
+    }
+};
+\end{verbatim}
+\centerline{\textbf{Cu override (right way)}}
+\end{minipage}
+
+\vspace{0.5cm}
+
+\textbf{Cuvântul cheie \texttt{final}}
+
+Acesta este opusul flexibilității oferite de \texttt{virtual} și se folosește în două situații:
+\begin{enumerate}
+    \item \textbf{La nivel de metodă:} Împiedică clasele derivate ulterioare să mai suprascrie acea metodă.
+    \item \textbf{La nivel de clasă:} Împiedică alte clase să mai moștenească clasa respectivă.
+\end{enumerate}
+
+\begin{verbatim}
+class A {
+public:
+    virtual void f() {}
+};
+
+class B : public A {
+public:
+    void f() override final {} // Nimeni dupa B nu mai poate suprascrie f()
+};
+
+class C final : public B { // Nimeni nu mai poate mosteni clasa C
+public:
+    // void f() override {} // EROARE de compilare!
+};
+
+// class D : public C {}; // EROARE de compilare: C este final!
+\end{verbatim}
+
+\subsection{Exercițiu propus pentru sesiunea practică (45-60 min)}
+
+Pentru a fixa toate conceptele din ultimele două tutoriate (\texttt{virtual}, \texttt{dynamic\_cast}, clase abstracte, \texttt{override}), implementați o mini-aplicație pentru gestiunea angajaților unei companii:
+
+\begin{enumerate}
+    \item Creați o clasă abstractă \texttt{Angajat} cu atributele \texttt{nume} și \texttt{salariuBaza}, un destructor virtual și metoda virtuală pură \texttt{double calculeazaSalariu() const = 0;}.
+    \item Derivați două clase concrete:
+    \begin{itemize}
+        \item \texttt{Programator} (are în plus un \texttt{bonusProiect} și o metodă proprie \texttt{scrieCod()}).
+        \item \texttt{Manager} (are în plus un \texttt{nrSubordonati} și primește 100 RON per subordonat peste salariul de bază; are o metodă proprie \texttt{organizeazaSedinta()}).
+    \end{itemize}
+    \item În \texttt{main()}, creați un \texttt{std::vector<Angajat*>} în care să adăugați atât programatori, cât și manageri.
+    \item Parcurgeți vectorul, afișați salariul total al fiecăruia (polimorfism), iar folosind \texttt{dynamic\_cast}, apelați metodele specifice (\texttt{scrieCod()} sau \texttt{organizeazaSedinta()}).
+    \item Eliberați memoria corect la finalul programului.
+\end{enumerate}
+
+\subsection{Varianta avansată: Clasa Echipa, Factory și Singleton}
+
+Pentru a duce exercițiul mai aproape de un cod de producție, putem muta gestiunea colecției într-o clasă dedicată \texttt{Echipa} (cu eliberarea memoriei în destructor), putem centraliza crearea angajaților într-un \texttt{Factory} și putem folosi un \texttt{Singleton} pentru setările globale ale companiei.
+
+\begin{verbatim}
+// ConfigCompanie (Singleton): o singura instanta pentru setari globale
+// AngajatFactory (Factory): ascunde 'new Programator' / 'new Manager'
+// Echipa: detine pointerii (Angajat*), aplica polimorfism + dynamic_cast
+//          si elibereaza memoria in destructor
+\end{verbatim}
+
+\subsection{Design Patterns pe scurt: Singleton și Factory}
+
+Un \textbf{design pattern} este o soluție reutilizabilă și testată pentru o problemă frecventă de arhitectură software. Două pattern-uri foarte întâlnite în C++ sunt \textbf{Singleton} și \textbf{Factory}.
+
+\begin{itemize}
+    \item \textbf{Singleton} --- Garantează că o clasă are \textbf{o singură instanță} pe toată durata rulării programului și oferă un punct global de acces la ea (ex. \texttt{ConfigCompanie::getInstance()}). Se realizează ascunzând constructorul (în \texttt{private}), ștergând copierea (\texttt{= delete}) și expunând o metodă \texttt{static} care întoarce instanța unică. Atenție: folosit excesiv poate introduce stare globală greu de testat.
+    \item \textbf{Factory} --- Centralizează și ascunde logica de \textbf{creare a obiectelor} (\texttt{new ...}), astfel încât restul codului să lucreze doar cu interfața/clasa de bază comună (ex. \texttt{Angajat*}). Este ideal când avem mai multe tipuri derivate și vrem să decuplăm instanțierea de utilizare.
+\end{itemize}
+
+\begin{verbatim}
+// Singleton: o singura instanta accesibila global
+ConfigCompanie::getInstance().setBonusPerSubordonat(150.0);
+
+// Factory: creeaza obiectul concret, dar il returneaza ca Angajat*
+Angajat* a = AngajatFactory::creeazaProgramator("Ana", 6000, 1500);
+\end{verbatim}
+
+
+\section{Comparație între operatorii de cast în C++}
+
+În C++ modern evităm cast-urile în stil C (\texttt{(int)x}) pentru că sunt prea permisive și greu de urmărit. În schimb, folosim cei 4 operatori dedicați: \texttt{static\_cast}, \texttt{dynamic\_cast}, \texttt{const\_cast} și \texttt{reinterpret\_cast}.
+
+\begin{itemize}
+    \item \textbf{\texttt{static\_cast<T>(expr)}} --- Verificat la \textbf{compilare}. Folosit pentru conversii standard și previzibile: tipuri numerice (ex. \texttt{int} în \texttt{double}), \texttt{void*} înapoi la tipul original, sau upcasting/downcasting când știm sigur tipul (fără verificare la rulare).
+    \item \textbf{\texttt{dynamic\_cast<T>(expr)}} --- Verificat la \textbf{execuție (runtime)} folosind RTTI. Folosit pentru downcasting sigur în ierarhii polimorfice (cu cel puțin o metodă virtuală). Întoarce \texttt{nullptr} la pointeri dacă conversia eșuează (sau aruncă \texttt{std::bad\_cast} la referințe).
+    \item \textbf{\texttt{const\_cast<T>(expr)}} --- Adaugă sau elimină calificatorul \texttt{const} (sau \texttt{volatile}). Util doar când interacționăm cu API-uri/funcții vechi care nu primesc \texttt{const}, dar obiectul original NU a fost declarat \texttt{const}. Modificarea unei variabile declarate inițial \texttt{const} duce la comportament nedefinit (Undefined Behavior).
+    \item \textbf{\texttt{reinterpret\_cast<T>(expr)}} --- Conversie de nivel foarte jos, la nivel de biți/adresă (ex. pointer la \texttt{uintptr\_t} sau între tipuri de pointeri fără legătură). Foarte periculos și non-portabil; se folosește doar în cazuri specifice (drivere, serializare, hardware).
+\end{itemize}
+
+\begin{verbatim}
+double medie = static_cast<double>(suma) / nrElemente;
+
+if (Derivata* d = dynamic_cast<Derivata*>(bazaPtr)) {
+    d->metodaDerivata();
+}
+
+const char* s = "text";
+char* modificabil = const_cast<char*>(s); // atentie: sa nu scrii peste el!
+
+int x = 42;
+unsigned long adresa = reinterpret_cast<unsigned long>(&x);
+\end{verbatim}
+
+\end{document}

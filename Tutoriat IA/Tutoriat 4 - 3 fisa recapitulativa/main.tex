@@ -1,0 +1,445 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{geometry}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 4\\Raționament în condiții de incertitudine\\Fisa recapitulativa}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Ex. 1 - Variabile aleatoare și funcții de probabilitate}
+Completați spațiile libere folosind definițiile și proprietățile fundamentale ale variabilelor aleatoare și ale funcțiilor de probabilitate.
+
+(1) O variabilă aleatoare este o funcție definită pe ............ , cu valori în ............ .
+
+(2) Mulțimile \(A \subseteq \Omega\) se numesc ............ .
+
+(3) O funcție de probabilitate este o funcție definită pe ............ , care este o ............ de mulțimi incluse în ............ , cu valori în ............ .
+
+(4) Funcția de repartiție este \(P(X \in B)\), pentru orice \(B \in \mathcal{B}(\mathbb{R})\), și reprezintă câtă ............ este concentrată în mulțimea \(B\).
+
+(5) Dacă mulțimea \(B\) conține un singur element, atunci scriem ............ .
+
+(6) Pentru a cunoaște probabilitatea oricărei mulțimi boreliene \(B\), este suficient să cunoaștem valorile funcției de repartiție pe un sistem de ............ care generează \(\mathcal{B}(\mathbb{R})\).
+
+\subsection{Răspuns}
+Pentru verificare:
+
+(1) \(\Omega\), \(\mathbb{R}\)
+
+(2) evenimente
+
+(3) \(\mathcal{F}\), familie, \(\Omega\), \([0,1]\)
+
+(4) masă de probabilitate
+
+(5) \(P(X=x)\)
+
+(6) generatori
+
+
+
+\section{Ex. 2 - Repartiții de probabilitate}
+
+Mai jos avem repartiția unei variabile aleatoare care modelează următoarea problemă: se aruncă un zar măsluit și se observă poziția zarului la final, adică ce față se află deasupra.
+
+Mulțimea stărilor este
+
+\[
+\Omega=\{\omega_1,\omega_2,\omega_3,\omega_4,\omega_5,\omega_6\},
+\]
+
+unde starea \(\omega_i\) corespunde situației în care pe fața superioară apare valoarea \(i\).
+
+Pentru fiecare stare \(\omega_i\) vom primi \(10 \cdot i\) puncte.
+
+Variabila aleatoare \(X\) este definită pe \(\Omega\), cu valori în \(\mathbb{R}\), prin
+
+\[
+X(\omega_i)=10 \cdot i.
+\]
+
+Observăm că, pentru a nu pierde informație, este suficient să precizăm funcția de repartiție pe mulțimea
+
+\[
+\{10,20,30,40,50,60\},
+\]
+
+deoarece pentru orice altă valoare \(x\) avem
+
+\[
+P(X=x)=0.
+\]
+
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Stare ($\omega$) & X($\omega$) & Probabilitate \\
+\hline
+\(\omega_1\) & 10 & 0.05 \\
+\(\omega_2\) & 20 & 0.10 \\
+\(\omega_3\) & 30 & 0.15 \\
+\(\omega_4\) & 40 & 0.20 \\
+\(\omega_5\) & 50 & 0.20 \\
+\(\omega_6\) & 60 & 0.30 \\
+\hline
+\end{tabular}
+\end{center}
+
+Fie evenimentele: \\
+A = {numărul obținut este par} \\
+B = {numărul obținut este prim} \\
+C = {numărul obținut este mai mare sau egal cu 4}\\
+Determinați: \\
+\(P(X \in A)=\) ............ \\
+\(P(X \in B)=\) ............ \\
+\(P(X \in C)=\) ............\\
+
+În practică, în Inteligența Artificială putem simplifica problema. De exemplu, o variabilă aleatoare definită pe mulțimea stărilor
+
+\[
+\Omega=\{\omega_1,\omega_2\},
+\]
+
+unde \(\omega_1\) reprezintă evenimentul „plouă”, iar \(\omega_2\) reprezintă evenimentul „nu plouă”, poate fi modelată astfel:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Stare ($\omega$) & X($\omega$) & \(P(X=x)\) \\
+\hline
+nu plouă & 0 & 0.8 \\
+plouă & 1 & 0.2 \\
+\hline
+\end{tabular}
+\end{center}
+
+Poate fi simplificat:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\(\Omega\) & Probabilitate \\
+\hline
+nu plouă & 0.8 \\
+plouă & 0.2 \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Ex. 3 - Repartiții multidimensionale}
+
+Fie repartiția comună \(P(T,W)\):
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+T & W & P \\
+\hline
+cald & soare & 0.4 \\
+cald & ploaie & 0.1 \\
+frig & soare & 0.2 \\
+frig & ploaie & 0.3 \\
+\hline
+\end{tabular}
+\end{center}
+
+Completați următoarele repartiții marginale.
+
+\bigskip
+
+\textbf{Repartiția marginală a lui T}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+T & P(T) \\
+\hline
+cald & ............ \\
+frig & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+
+\textbf{Repartiția marginală a lui W}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+W & P(W) \\
+\hline
+soare & ............ \\
+ploaie & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+
+
+
+
+
+
+\section{Ex. 4 - Repartiții condiționate}
+
+Fie repartiția comună \(P(S,T)\), unde:
+
+\(S\) = starea unui student (promovat / respins)
+
+\(T\) = participarea la curs (prezent / absent)
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+S & T & P \\
+\hline
+promovat & prezent & 0.40 \\
+promovat & absent & 0.25 \\
+respins & prezent & 0.10 \\
+respins & absent & 0.25 \\
+\hline
+\end{tabular}
+\end{center}
+
+Calculați repartiția condiționată \(P(S \mid T=prezent)\).
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+S & \(P(S|T=prezent)\) \\
+\hline
+promovat & ............ \\
+respins & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+
+Calculați repartiția condiționată \(P(S \mid T=absent)\).
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+S & \(P(S|T=absent)\) \\
+\hline
+promovat & ............ \\
+respins & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+
+\textbf{Observație.}
+
+Pentru \(T=prezent\) luăm doar liniile din tabel pentru care \(T=prezent\), adică valorile \(0.40\) și \(0.10\).
+
+Suma lor este: \(P(T=prezent)=0.40+0.10=0.50\).
+
+Pentru a obține repartiția condiționată \(P(S \mid T=prezent)\), împărțim fiecare valoare la \(0.50\).
+
+Acest proces se numește normalizare.
+
+
+
+
+
+
+
+
+\section{Ex. 5 - Formula de înmulțire}
+
+Reamintim relațiile: \(P(Y)\cdot P(X|Y)=P(X,Y)\) și \(P(X|Y)=\frac{P(X,Y)}{P(Y)}\)\\
+
+Fie variabilele:
+
+\(Y\) = starea vremii (soare, ploaie)
+
+\(X\) = activitatea planificată pentru weekend (film, drumeție)
+
+și următoarele informații:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Y & P(Y) \\
+\hline
+soare & 0.7 \\
+ploaie & 0.3 \\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+X & P(X|Y=soare) \\
+\hline
+film & 0.2 \\
+drumeție & 0.8 \\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+X & P(X|Y=ploaie) \\
+\hline
+film & 0.9 \\
+drumeție & 0.1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+
+Calculați repartiția comună \(P(X,Y)\).
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Y & X & \(P(X,Y)\) \\
+\hline
+soare & film & ............ \\
+soare & drumeție & ............ \\
+ploaie & film & ............ \\
+ploaie & drumeție & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+
+
+\textbf{Observație.}
+
+Pentru trei variabile aleatoare \(X\), \(Y\) și \(Z\), formula de înmulțire devine
+
+\(P(X,Y,Z)=P(X)\cdot P(Y|X)\cdot P(Z|X,Y)\).
+
+În general, o distribuție comună poate fi construită prin înmulțirea probabilităților condiționate corespunzătoare fiecărei variabile.
+
+
+
+
+
+
+
+\section{Ex. 6 - Regula lui Bayes}
+
+Reamintim formula lui Bayes:
+
+\(P(Y|X)=\frac{P(X|Y)\cdot P(Y)}{P(X)}\)
+
+Fie variabilele:
+
+\(Y\) = starea unui dispozitiv (funcțional, defect)
+
+\(X\) = rezultatul testului (pozitiv, negativ)
+
+și următoarele informații:
+
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Y & P(Y) \\
+\hline
+funcțional & 0.9 \\
+defect & 0.1 \\
+\hline
+\end{tabular}
+\end{center}
+ 
+
+ 
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+X & P(X) \\
+\hline
+pozitiv & 0.25 \\
+negativ & 0.75 \\
+\hline
+\end{tabular}
+\end{center}
+
+
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+X & \(P(X|Y=functional)\) \\
+\hline
+pozitiv & 0.20 \\
+negativ & 0.80 \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+X & \(P(X|Y=defect)\) \\
+\hline
+pozitiv & 0.70 \\
+negativ & 0.30 \\
+\hline
+\end{tabular}
+\end{center}
+
+
+
+Calculați repartiția condiționată \(P(Y|X=pozitiv)\) și \(P(Y|X=negativ)\).
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Y & \(P(Y|X=pozitiv)\) \\
+\hline
+funcțional & ............ \\
+defect & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Y & \(P(Y|X=negativ)\) \\
+\hline
+funcțional & ............ \\
+defect & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Răspuns}
+
+\begin{itemize} 
+\item $P(\text{funcțional}\mid \text{pozitiv}) = 0.72$ 
+\item $P(\text{defect}\mid \text{pozitiv}) = 0.28$ 
+\item $P(\text{funcțional}\mid \text{negativ}) = 0.96$ 
+\item $P(\text{defect}\mid \text{negativ}) = 0.04$ \end{itemize}
+
+
+\end{document}

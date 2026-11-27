@@ -1,0 +1,241 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{geometry}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 5\\Învățarea Automată}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Fundamentele Învățării Automate}
+Învățarea automată (Machine Learning) este domeniul care studiază metode prin care calculatoarele pot învăța din date fără a fi programate explicit. Ideea centrală este că un program își îmbunătățește performanța pe măsură ce acumulează experiență.\\
+
+Un sistem de învățare este caracterizat prin:\\
+    • T (Task) = problema de rezolvat;\\
+    • P (Performance) = măsura performanței;\\
+    • E (Experience) = experiența acumulată (date).\\
+
+Exemplu:\\
+    • T = jocul de dame;\\
+    • P = câștigă sau pierde;\\
+    • E = 10.000 de jocuri jucate.\\
+
+Scopul învățării automate este recunoașterea tiparelor (patterns) și luarea deciziilor pe baza datelor.\\
+
+Machine Learning este utilizat atunci când:\\
+    • este foarte greu sau imposibil să scriem reguli explicite;\\
+    • soluțiile clasice necesită foarte multe reguli manuale;\\
+    • dorim să descoperim corelații în volume mari de date.\\
+
+Exemple:\\
+    • detectarea spamului;\\
+    • detectarea obiectelor în imagini;\\
+    • recunoașterea vorbirii;\\
+    • traducerea automată.\\
+
+Terminologie de bază:\\
+
+    • Dataset (set de date)\\
+      - colecție de exemple utilizate pentru învățare.\\
+
+    • Label / Target (etichetă)\\
+      - valoarea pe care dorim să o prezicem.\\
+      - dacă este discretă → clasificare.\\
+      - dacă este continuă → regresie.\\
+
+    • Example / Sample\\
+      - o observație individuală din setul de date.\\
+      - poate fi etichetată sau neetichetată.\\
+
+    • Feature (caracteristică)\\
+      - proprietate măsurabilă a unui exemplu.\\
+      - totalitatea caracteristicilor formează vectorul de caracteristici (feature vector).\\
+
+    • Model (ipoteză)\\
+      - relația dintre caracteristici și etichete.\\
+
+    • Training (antrenare)\\
+      - procesul de învățare a modelului pe baza datelor.\\
+
+    • Inference (inferență)\\
+      - utilizarea modelului pentru predicții pe exemple noi.\\
+
+    • Algoritm\\
+      - procedura prin care este construit modelul.\\
+
+    • Hiperparametri\\
+      - valori stabilite înainte de antrenare care influențează procesul de învățare.\\
+
+Fluxul tipic într-un sistem de Machine Learning:\\
+
+Date de antrenare\\
+→ Extragere caracteristici\\
+→ Vectori de caracteristici\\
+→ Antrenare\\
+→ Model\\
+→ Inferență\\
+→ Predicții\\
+
+Paradigme de învățare:\\
+
+1. Învățare supervizată\\
+    • datele sunt etichetate;\\
+    • scopul este prezicerea unei etichete.\\
+
+    Regresie:\\
+        - eticheta este continuă;\\
+        - exemplu: prețul unei case.\\
+
+    Clasificare:\\
+        - eticheta este discretă;\\
+        - exemplu: tipul unui fruct.\\
+
+2. Învățare nesupervizată\\
+    • nu există etichete;\\
+    • scopul este descoperirea structurii datelor.\\
+
+    Clusterizare:\\
+        - gruparea elementelor similare.\\
+
+    Reguli de asociere:\\
+        - descoperirea corelațiilor și pattern-urilor frecvente.\\
+
+3. Reinforcement Learning\\
+    • nu există etichete;\\
+    • agentul interacționează cu mediul;\\
+    • învățarea se face prin recompense și penalități.\\
+
+4. Transfer Learning\\
+    • folosirea cunoștințelor dobândite într-o problemă pentru rezolvarea unei probleme similare;\\
+    • foarte utilizat în Deep Learning prin folosirea modelelor pre-antrenate.\\
+    
+\section{Evaluarea Performanței Clasificatorilor}
+
+După antrenarea unui clasificator, trebuie să evaluăm cât de bine realizează predicțiile. Pentru aceasta folosim matricea de confuzie și mai multe metrici de evaluare.
+
+\subsection{Matricea de confuzie}
+
+Matricea de confuzie este un tabel care compară etichetele reale cu etichetele prezise de model.
+
+Pentru clasificarea binară distingem patru situații:
+
+    • TP (True Positive)\\
+      - exemplul este pozitiv și este clasificat corect ca pozitiv.
+
+    • TN (True Negative)\\
+      - exemplul este negativ și este clasificat corect ca negativ.
+
+    • FP (False Positive)\\
+      - exemplul este negativ, dar este clasificat ca pozitiv.
+      - eroare de tip I.
+
+    • FN (False Negative)\\
+      - exemplul este pozitiv, dar este clasificat ca negativ.\\
+      - eroare de tip II.
+
+Matricea de confuzie reprezintă punctul de plecare pentru calculul tuturor metricilor de clasificare.
+
+\subsection{Acuratețea (Accuracy)}
+
+Acuratețea măsoară proporția exemplelor clasificate corect.
+
+Formula:
+
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+Interpretare:\\
+    • valoare mare -> multe exemple clasificate corect;\\
+    • valoare mică -> multe clasificări greșite.
+
+Acuratețea este potrivită atunci când clasele sunt aproximativ echilibrate.
+
+\subsection{Problema acurateții}
+
+Acuratețea poate fi înșelătoare pe seturi de date dezechilibrate.
+
+Exemplu:\\
+    • 1000 pacienți;\\
+    • 980 sănătoși;\\
+    • 20 bolnavi.
+
+Un clasificator care prezice mereu „sănătos” obține:
+
+Accuracy = 980 / 1000 = 98%
+
+Deși acuratețea pare foarte mare, modelul nu detectează niciun pacient bolnav.
+
+Prin urmare, acuratețea nu este suficientă pentru probleme în care:\\
+    • datele sunt dezechilibrate;\\
+    • există o clasă mai importantă decât cealaltă;\\
+    • costurile diferitelor tipuri de erori sunt diferite.
+
+\subsection{Precizia (Precision)}
+
+Precizia măsoară câte dintre exemplele prezise ca pozitive sunt într-adevăr pozitive.
+
+Formula:
+
+Precision = TP / (TP + FP)
+
+Interpretare:\\
+    • precizie mare -> puține alarme false;\\
+    • precizie mică -> multe exemple clasificate greșit ca pozitive.
+
+Întrebare la care răspunde:
+
+„Dintre toate exemplele pe care le-am declarat pozitive, câte sunt realmente pozitive?”
+
+\subsection{Recall}
+
+Recall-ul măsoară câte dintre exemplele pozitive reale au fost detectate de clasificator.
+
+Formula:
+
+Recall = TP / (TP + FN)
+
+Interpretare:\\
+    • recall mare -> găsim majoritatea exemplelor pozitive;\\
+    • recall mic -> ratăm multe exemple importante.
+
+Întrebare la care răspunde:
+
+„Dintre toate exemplele pozitive existente, câte au fost găsite de model?”
+
+\subsection{Scorul F1}
+
+Deseori există un compromis între Precision și Recall.
+
+Pentru a le combina într-o singură măsură folosim scorul F1.
+
+Formula:
+
+F1 = 2 * Precision * Recall / (Precision + Recall)
+
+F1 este media armonică dintre Precision și Recall.
+
+Interpretare:\\
+    • valoare mare -> atât Precision cât și Recall sunt bune;\\
+    • valoare mică -> cel puțin una dintre cele două metrici este slabă.
+
+\subsection{Concluzii}
+
+    • Accuracy = cât de des clasifică corect modelul.\\
+    • Precision = cât de corecte sunt predicțiile pozitive.\\
+    • Recall = câte exemple pozitive reușim să găsim.\\
+    • F1 = compromis între Precision și Recall.
+
+În probleme cu clase dezechilibrate, Precision, Recall și F1 oferă de obicei informații mai utile decât Accuracy.
+
+
+
+\end{document}

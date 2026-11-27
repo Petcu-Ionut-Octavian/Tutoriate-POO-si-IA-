@@ -1,0 +1,250 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include <cstring>
+
+using namespace std;
+
+// ==========================================
+// 1. Functii virtuale pure si Clase abstracte
+// ==========================================
+class Forma {
+public:
+    virtual void deseneaza() = 0;
+    virtual ~Forma() {}
+};
+
+class Cerc : public Forma {
+public:
+    void deseneaza() {
+        cout << "Desenez un cerc\n";
+    }
+};
+
+class Patrat : public Forma {
+public:
+    void deseneaza() {
+        cout << "Desenez un patrat\n";
+    }
+};
+
+void demoClaseAbstracte() {
+    // Forma f; // Eroare: clasa abstracta nu se poate instantia
+    Forma* forme[2];
+    forme[0] = new Cerc();
+    forme[1] = new Patrat();
+
+    for (int i = 0; i < 2; ++i) {
+        forme[i]->deseneaza();
+    }
+
+    for (int i = 0; i < 2; ++i) {
+        delete forme[i];
+    }
+}
+
+// ==========================================
+// 2. Interfete in C++
+// ==========================================
+class IPrintabil {
+public:
+    virtual void print() const = 0;
+    virtual ~IPrintabil() {}
+};
+
+class Factura : public IPrintabil {
+public:
+    void print() const {
+        cout << "Printez factura...\n";
+    }
+};
+
+void demoInterfete() {
+    IPrintabil* doc = new Factura();
+    doc->print();
+    delete doc;
+}
+
+// ==========================================
+// 3. Cuvantul cheie 'override'
+// ==========================================
+class Baza {
+public:
+    virtual void afisare(int x) const {
+        cout << "Baza: " << x << "\n";
+    }
+    virtual ~Baza() {}
+};
+
+class DerivataCorecta : public Baza {
+public:
+    void afisare(int x) const override {
+        cout << "DerivataCorecta: " << x * 2 << "\n";
+    }
+};
+
+void demoOverride() {
+    Baza* b = new DerivataCorecta();
+    b->afisare(5);
+    delete b;
+}
+
+// ==========================================
+// 4. Cuvantul cheie 'final'
+// ==========================================
+class A {
+public:
+    virtual void f() {
+        cout << "A::f()\n";
+    }
+    virtual ~A() {}
+};
+
+class B : public A {
+public:
+    void f() override final {
+        cout << "B::f() (final pe metoda)\n";
+    }
+};
+
+class C final : public B {
+public:
+    // void f() override {} // Eroare: f() este final in B
+};
+
+// class D : public C {}; // Eroare: C este final
+
+void demoFinal() {
+    C c;
+    c.f();
+}
+
+// ==========================================
+// 5. Exercitiu: Angajati + dynamic_cast
+// ==========================================
+class Angajat {
+protected:
+    string nume;
+    double salariuBaza;
+
+public:
+    Angajat(const string& nume, double salariuBaza)
+        : nume(nume), salariuBaza(salariuBaza) {}
+
+    virtual double calculeazaSalariu() const = 0;
+    virtual ~Angajat() {}
+
+    string getNume() const { return nume; }
+};
+
+class Programator : public Angajat {
+private:
+    double bonusProiect;
+
+public:
+    Programator(const string& nume, double salariuBaza, double bonusProiect)
+        : Angajat(nume, salariuBaza), bonusProiect(bonusProiect) {}
+
+    double calculeazaSalariu() const override {
+        return salariuBaza + bonusProiect;
+    }
+
+    void scrieCod() const {
+        cout << "  -> " << nume << " scrie cod C++.\n";
+    }
+};
+
+class Manager : public Angajat {
+private:
+    int nrSubordonati;
+
+public:
+    Manager(const string& nume, double salariuBaza, int nrSubordonati)
+        : Angajat(nume, salariuBaza), nrSubordonati(nrSubordonati) {}
+
+    double calculeazaSalariu() const override {
+        return salariuBaza + nrSubordonati * 100.0;
+    }
+
+    void organizeazaSedinta() const {
+        cout << "  -> " << nume << " organizeaza o sedinta cu "
+             << nrSubordonati << " subordonati.\n";
+    }
+};
+
+void demoExercitiuAngajati() {
+    vector<Angajat*> echipa;
+    echipa.push_back(new Programator("Ana", 6000, 1500));
+    echipa.push_back(new Manager("Mihai", 8000, 4));
+
+    for (size_t i = 0; i < echipa.size(); ++i) {
+        cout << echipa[i]->getNume()
+             << " | Salariu: " << echipa[i]->calculeazaSalariu() << "\n";
+
+        if (Programator* p = dynamic_cast<Programator*>(echipa[i])) {
+            p->scrieCod();
+        } else if (Manager* m = dynamic_cast<Manager*>(echipa[i])) {
+            m->organizeazaSedinta();
+        }
+    }
+
+    for (size_t i = 0; i < echipa.size(); ++i) {
+        delete echipa[i];
+    }
+    echipa.clear();
+}
+
+// ==========================================
+// 6. Comparatie: static_cast, dynamic_cast,
+//    const_cast si reinterpret_cast
+// ==========================================
+class BazaCast {
+public:
+    virtual ~BazaCast() {}
+};
+
+class DerivataCast : public BazaCast {
+public:
+    void salut() const {
+        cout << "  -> Salut din DerivataCast!\n";
+    }
+};
+
+void functieVeche(char* str) {
+    cout << "  -> Functie veche a primit: " << str << "\n";
+}
+
+void demoCasturi() {
+    // 1. static_cast: conversie sigura la compilare
+    int total = 7, count = 2;
+    double medie = static_cast<double>(total) / count;
+    cout << "static_cast (7/2): " << medie << "\n";
+
+    // 2. dynamic_cast: verificare la rulare pe ierarhie polimorfica
+    BazaCast* ptr = new DerivataCast();
+    if (DerivataCast* d = dynamic_cast<DerivataCast*>(ptr)) {
+        d->salut();
+    }
+    delete ptr;
+
+    // 3. const_cast: scoaterea lui const pentru o functie legacy
+    char buffer[] = "Config";
+    const char* cBuffer = buffer;
+    functieVeche(const_cast<char*>(cBuffer)); // OK: buffer nu este el insusi const
+
+    // 4. reinterpret_cast: interpretare bruta a adresei
+    int valoare = 123;
+    uintptr_t addr = reinterpret_cast<uintptr_t>(&valoare);
+    cout << "reinterpret_cast adresa: 0x" << hex << addr << dec << "\n";
+}
+
+int main() {
+    // demoClaseAbstracte();
+    // demoInterfete();
+    // demoOverride();
+    // demoFinal();
+    // demoExercitiuAngajati();
+    // demoCasturi();
+
+    return 0;
+}

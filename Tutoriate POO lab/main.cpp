@@ -1,354 +1,153 @@
 #include <iostream>
+#include <string>
+#include <vector>
 
-/*========================================================
-  EXEMPLUL 1 - OVERLOADING DUPĂ TIPUL PARAMETRILOR
-========================================================*/
+using namespace std;
 
-class Calculator1 {
+// ==========================================
+// Singleton: Configuratia globala a companiei
+// ==========================================
+class ConfigCompanie {
+private:
+    double bonusPerSubordonat;
+
+    ConfigCompanie() : bonusPerSubordonat(100.0) {}
+    ConfigCompanie(const ConfigCompanie&) = delete;
+    ConfigCompanie& operator=(const ConfigCompanie&) = delete;
+
 public:
-    void afiseaza(int x) {
-        std::cout << "int: " << x << '\n';
+    static ConfigCompanie& getInstance() {
+        static ConfigCompanie instance; // se initializeaza o data la primul apel al functiei
+        return instance;
     }
 
-    void afiseaza(double x) {
-        std::cout << "double: " << x << '\n';
+    double getBonusPerSubordonat() const { return bonusPerSubordonat; }
+    void setBonusPerSubordonat(double valoare) { bonusPerSubordonat = valoare; }
+};
+
+// ==========================================
+// Ierarhia de clase: Angajat, Programator, Manager
+// ==========================================
+class Angajat {
+protected:
+    string nume;
+    double salariuBaza;
+
+public:
+    Angajat(const string& nume, double salariuBaza)
+        : nume(nume), salariuBaza(salariuBaza) {}
+
+    virtual double calculeazaSalariu() const = 0;
+    virtual ~Angajat() {}
+
+    const string& getNume() const { return nume; }
+};
+
+class Programator : public Angajat {
+private:
+    double bonusProiect;
+
+public:
+    Programator(const string& nume, double salariuBaza, double bonusProiect)
+        : Angajat(nume, salariuBaza), bonusProiect(bonusProiect) {}
+
+    double calculeazaSalariu() const override {
+        return salariuBaza + bonusProiect;
     }
 
-    void afiseaza(char x) {
-        std::cout << "char: " << x << '\n';
+    void scrieCod() const {
+        cout << "  -> " << nume << " scrie cod C++.\n";
     }
 };
 
-void ex1_overloading_tip() {
-    Calculator1 c;
+class Manager : public Angajat {
+private:
+    int nrSubordonati;
 
-    c.afiseaza(10);
-    c.afiseaza(3.14);
-    c.afiseaza('A');
+public:
+    Manager(const string& nume, double salariuBaza, int nrSubordonati)
+        : Angajat(nume, salariuBaza), nrSubordonati(nrSubordonati) {}
+
+    double calculeazaSalariu() const override {
+        double bonus = ConfigCompanie::getInstance().getBonusPerSubordonat();
+        return salariuBaza + nrSubordonati * bonus;
+    }
+
+    void organizeazaSedinta() const {
+        cout << "  -> " << nume << " organizeaza o sedinta cu "
+             << nrSubordonati << " subordonati.\n";
+    }
+};
+
+// ==========================================
+// Factory: Crearea angajatilor
+// ==========================================
+class AngajatFactory {
+public:
+    static Angajat* creeazaProgramator(const string& nume, double salariuBaza, double bonusProiect) {
+        return new Programator(nume, salariuBaza, bonusProiect);
+    }
+
+    static Angajat* creeazaManager(const string& nume, double salariuBaza, int nrSubordonati) {
+        return new Manager(nume, salariuBaza, nrSubordonati);
+    }
+};
+
+// ==========================================
+// Clasa Echipa: Gestioneaza membrii si memoria
+// ==========================================
+class Echipa {
+private:
+    string numeEchipa;
+    vector<Angajat*> membri;
+
+    Echipa(const Echipa&) = delete;
+    Echipa& operator=(const Echipa&) = delete;
+
+public:
+    explicit Echipa(const string& numeEchipa) : numeEchipa(numeEchipa) {}
+
+    void adaugaMembru(Angajat* angajat) {
+        if (angajat != nullptr) {
+            membri.push_back(angajat);
+        }
+    }
+
+    void afiseazaRaport() const {
+        cout << "=== Echipa: " << numeEchipa << " ===\n";
+        for (size_t i = 0; i < membri.size(); ++i) {
+            cout << membri[i]->getNume()
+                 << " | Salariu total: " << membri[i]->calculeazaSalariu() << " RON\n";
+
+            if (Programator* p = dynamic_cast<Programator*>(membri[i])) {
+                p->scrieCod();
+            } else if (Manager* m = dynamic_cast<Manager*>(membri[i])) {
+                m->organizeazaSedinta();
+            }
+        }
+    }
+
+    ~Echipa() {
+        for (size_t i = 0; i < membri.size(); ++i) {
+            delete membri[i];
+        }
+        membri.clear();
+    }
+};
+
+void demoEchipaAvansata() {
+    ConfigCompanie::getInstance().setBonusPerSubordonat(150.0);
+
+    Echipa echipaCore("Core Platform");
+    echipaCore.adaugaMembru(AngajatFactory::creeazaProgramator("Ana", 6000, 1500));
+    echipaCore.adaugaMembru(AngajatFactory::creeazaManager("Mihai", 8000, 4));
+    echipaCore.adaugaMembru(AngajatFactory::creeazaProgramator("Elena", 6500, 1200));
+
+    echipaCore.afiseazaRaport();
 }
-
-/*========================================================
-  EXEMPLUL 2 - OVERLOADING DUPĂ NUMĂRUL PARAMETRILOR
-========================================================*/
-
-class Calculator2 {
-public:
-    int suma(int a, int b) {
-        return a + b;
-    }
-
-    int suma(int a, int b, int c) {
-        return a + b + c;
-    }
-};
-
-void ex2_overloading_numar_parametri() {
-    Calculator2 c;
-
-    std::cout << c.suma(2, 3) << '\n';
-    std::cout << c.suma(2, 3, 4) << '\n';
-}
-
-/*========================================================
-  EXEMPLUL 3 - OVERLOADING DUPĂ ORDINE
-========================================================*/
-
-class Exemplu3 {
-public:
-    void f(int x, double y) {
-        std::cout << "int, double\n";
-    }
-
-    void f(double x, int y) {
-        std::cout << "double, int\n";
-    }
-};
-
-void ex3_overloading_ordine() {
-    Exemplu3 obj;
-
-    obj.f(10, 3.14);
-    obj.f(3.14, 10);
-}
-
-/*========================================================
-  EXEMPLUL 4 - HIDING
-========================================================*/
-
-class B1 {
-public:
-    void f() {
-        std::cout << "B1::f()\n";
-    }
-};
-
-class D1 : public B1 {
-public:
-    void f(int x) {
-        std::cout << "D1::f(" << x << ")\n";
-    }
-};
-
-void ex4_hiding() {
-    D1 d;
-
-    d.f(10);
-
-    // d.f(); // eroare
-}
-
-/*========================================================
-  EXEMPLUL 5 - REZOLVAREA HIDING-ULUI
-========================================================*/
-
-class B2 {
-public:
-    void f() {
-        std::cout << "B2::f()\n";
-    }
-};
-
-class D2 : public B2 {
-public:
-    void f(int x) {
-        std::cout << "D2::f(" << x << ")\n";
-    }
-};
-
-void ex5_rezolvare_hiding() {
-    D2 d;
-
-    d.B2::f();
-    d.f(10);
-}
-
-/*========================================================
-  EXEMPLUL 6 - OVERRIDING
-========================================================*/
-
-class Animal {
-public:
-    void sunet() {
-        std::cout << "Sunet generic\n";
-    }
-};
-
-class Dog : public Animal {
-public:
-    void sunet() {
-        std::cout << "Ham Ham\n";
-    }
-};
-
-void ex6_overriding() {
-    Dog d;
-
-    d.sunet();
-}
-
-/*========================================================
-  EXEMPLUL 7 - ACCESAREA METODEI SUPRASCRISE
-========================================================*/
-
-class Persoana {
-public:
-    void prezentare() {
-        std::cout << "Persoana\n";
-    }
-};
-
-class Student : public Persoana {
-public:
-    void prezentare() {
-        std::cout << "Student\n";
-    }
-};
-
-void ex7_metoda_suprascrisa() {
-    Student s;
-
-    s.prezentare();
-    s.Persoana::prezentare();
-}
-
-/*========================================================
-  EXEMPLUL 8 - OPERATORUL ::
-========================================================*/
-
-class B3 {
-public:
-    void f() {
-        std::cout << "B3::f()\n";
-    }
-};
-
-class D3 : public B3 {
-public:
-    void f() {
-        std::cout << "D3::f()\n";
-    }
-};
-
-void ex8_rezolutie() {
-    D3 d;
-
-    d.f();
-    d.B3::f();
-}
-
-/*========================================================
-  EXEMPLUL 9 - UPCASTING CU POINTER
-========================================================*/
-
-class Shape {
-};
-
-class Circle : public Shape {
-};
-
-void ex9_upcasting_pointer() {
-    Circle c;
-
-    Shape* p = &c;
-
-    (void)p;
-
-    std::cout << "Upcasting realizat\n";
-}
-
-/*========================================================
-  EXEMPLUL 10 - UPCASTING CU REFERINTA
-========================================================*/
-
-class Shape2 {
-};
-
-class Circle2 : public Shape2 {
-};
-
-void ex10_upcasting_referinta() {
-    Circle2 c;
-
-    Shape2& ref = c;
-
-    (void)ref;
-
-    std::cout << "Upcasting prin referinta\n";
-}
-
-/*========================================================
-  EXEMPLUL 11 - TABLOU POLIMORFIC
-========================================================*/
-
-class Shape3 {
-};
-
-class Circle3 : public Shape3 {
-};
-
-class Square3 : public Shape3 {
-};
-
-void ex11_tablou_pointeri() {
-    Shape3* forme[2];
-
-    forme[0] = new Circle3();
-    forme[1] = new Square3();
-
-    std::cout << "Tablou de Shape*\n";
-
-    delete forme[0];
-    delete forme[1];
-}
-
-/*========================================================
-  EXEMPLUL 12 - LIMITAREA UPCASTING-ULUI
-========================================================*/
-
-class Shape4 {
-public:
-    void draw() {
-        std::cout << "Draw\n";
-    }
-};
-
-class Circle4 : public Shape4 {
-public:
-    void setRadius() {
-        std::cout << "Radius\n";
-    }
-};
-
-void ex12_limitari_upcasting() {
-    Circle4 c;
-
-    Shape4* p = &c;
-
-    p->draw();
-
-    // p->setRadius(); // eroare
-}
-
-/*========================================================
-  EXEMPLUL 13 - DOWNCASTING
-========================================================*/
-
-class Shape5 {
-public:
-    virtual ~Shape5() = default;
-};
-
-class Circle5 : public Shape5 {
-public:
-    void info() {
-        std::cout << "Circle5\n";
-    }
-};
-
-void ex13_downcasting() {
-    Shape5* p = new Circle5();
-
-    Circle5* c =
-        static_cast<Circle5*>(p);
-
-    c->info();
-
-
-
-    delete p;
-}
-
-/*========================================================
-  MAIN
-========================================================*/
 
 int main() {
-
-    // ex1_overloading_tip();
-
-    // ex2_overloading_numar_parametri();
-
-    // ex3_overloading_ordine();
-
-    // ex4_hiding();
-
-    // ex5_rezolvare_hiding();
-
-    // ex6_overriding();
-
-    // ex7_metoda_suprascrisa();
-
-    // ex8_rezolutie();
-
-    // ex9_upcasting_pointer();
-
-    // ex10_upcasting_referinta();
-
-    // ex11_tablou_pointeri();
-
-    // ex12_limitari_upcasting();
-
-    // ex13_downcasting();
+    demoEchipaAvansata();
 
     return 0;
 }
