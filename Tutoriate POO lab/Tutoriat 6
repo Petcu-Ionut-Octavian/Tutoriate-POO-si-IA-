@@ -1,0 +1,504 @@
+#include <iostream>
+#include <string>
+
+/*========================================================
+  EXEMPLUL 1 - OPERATORUL +
+========================================================*/
+
+class Complex {
+public:
+    int re;
+    int im;
+
+    Complex(int r = 0, int i = 0)
+        : re(r), im(i) {
+    }
+
+    Complex operator+(
+        const Complex& other
+    ) const {
+
+        return Complex(
+            re + other.re,
+            im + other.im
+        );
+    }
+};
+
+void ex1_operator_plus() {
+
+    Complex c1(1, 2);
+    Complex c2(3, 4);
+
+    Complex c3 = c1 + c2;
+
+    std::cout
+        << c3.re
+        << " "
+        << c3.im
+        << '\n';
+}
+
+// ex1_operator_plus();
+
+
+/*========================================================
+  EXEMPLUL 2 - OPERATORUL ==
+========================================================*/
+
+class Student {
+public:
+    int grupa;
+
+    Student(int g)
+        : grupa(g) {
+    }
+
+    bool operator==(
+        const Student& other
+    ) const {
+
+        return grupa ==
+               other.grupa;
+    }
+};
+
+void ex2_operator_egal() {
+
+    Student s1(152);
+    Student s2(152);
+
+    if (s1 == s2) {
+        std::cout
+            << "Egali\n";
+    }
+}
+
+// ex2_operator_egal();
+
+
+/*========================================================
+  EXEMPLUL 3 - OPERATORUL <<
+========================================================*/
+
+class Fractie {
+public:
+    int numarator;
+    int numitor;
+
+    Fractie(int a, int b)
+        : numarator(a),
+          numitor(b) {
+    }
+
+    friend std::ostream&
+    operator<<(
+        std::ostream& out,
+        const Fractie& f
+    ) {
+
+        out
+            << f.numarator
+            << "/"
+            << f.numitor;
+
+        return out;
+    }
+};
+
+void ex3_operator_afisare() {
+
+    Fractie f(3, 4);
+
+    std::cout
+        << f
+        << '\n';
+}
+
+// ex3_operator_afisare();
+
+
+/*========================================================
+  EXEMPLUL 4 - OPERATOR UNAR
+========================================================*/
+
+class Contor {
+public:
+    int valoare;
+
+    Contor(int v = 0)
+        : valoare(v) {
+    }
+
+    Contor operator++() {
+
+        ++valoare;
+        return *this;
+    }
+};
+
+void ex4_operator_unar() {
+
+    Contor c(5);
+
+    ++c;
+
+    std::cout
+        << c.valoare
+        << '\n';
+}
+
+// ex4_operator_unar();
+
+
+/*========================================================
+  EXEMPLUL 5 - OPERATOR BINAR
+========================================================*/
+
+class Punct {
+public:
+    int x;
+
+    Punct(int v = 0)
+        : x(v) {
+    }
+
+    Punct operator+(
+        const Punct& other
+    ) const {
+
+        return Punct(
+            x + other.x
+        );
+    }
+};
+
+void ex5_operator_binar() {
+
+    Punct p1(3);
+    Punct p2(7);
+
+    Punct p3 = p1 + p2;
+
+    std::cout
+        << p3.x
+        << '\n';
+}
+
+// ex5_operator_binar();
+
+
+/*========================================================
+  EXEMPLUL 6 - EARLY BINDING
+========================================================*/
+
+class Animal1 {
+public:
+    void sunet() {
+
+        std::cout
+            << "Animal1\n";
+    }
+};
+
+class Dog1 : public Animal1 {
+public:
+    void sunet() {
+
+        std::cout
+            << "Dog1\n";
+    }
+};
+
+void ex6_early_binding() {
+
+    Animal1* p =
+        new Dog1();
+
+    p->sunet();
+
+    delete p;
+}
+
+/*
+Output:
+
+Animal1
+*/
+
+// ex6_early_binding();
+
+
+/*========================================================
+  EXEMPLUL 7 - LATE BINDING
+========================================================*/
+
+class Animal2 {
+public:
+    virtual void sunet() {
+
+        std::cout
+            << "Animal2\n";
+    }
+
+    virtual ~Animal2() =
+        default;
+};
+
+class Dog2
+    : public Animal2 {
+public:
+
+    void sunet()
+        override {
+
+        std::cout
+            << "Dog2\n";
+    }
+};
+
+void ex7_late_binding() {
+
+    Animal2* p =
+        new Dog2();
+
+    p->sunet();
+
+    delete p;
+}
+
+/*
+Output:
+
+Dog2
+*/
+
+// ex7_late_binding();
+
+
+/*========================================================
+  EXEMPLUL 8 - LANȚ DE MOȘTENIRE
+========================================================*/
+
+class A {
+public:
+    virtual void f() {
+
+        std::cout
+            << "A\n";
+    }
+
+    virtual ~A() =
+        default;
+};
+
+class B : public A {
+public:
+    void f() override {
+
+        std::cout
+            << "B\n";
+    }
+};
+
+class C : public B {
+public:
+    void f() override {
+
+        std::cout
+            << "C\n";
+    }
+};
+
+void ex8_lant_virtual() {
+
+    A* p =
+        new C();
+
+    p->f();
+
+    delete p;
+}
+
+/*
+Output:
+
+C
+*/
+
+// ex8_lant_virtual();
+
+
+/*========================================================
+  EXEMPLUL 9 - CLASĂ ABSTRACTĂ
+========================================================*/
+
+class Shape {
+public:
+
+    virtual double
+    aria() const = 0;
+};
+
+class Cerc
+    : public Shape {
+
+public:
+
+    double raza;
+
+    Cerc(double r)
+        : raza(r) {
+    }
+
+    double aria()
+        const override {
+
+        return 3.14
+            * raza
+            * raza;
+    }
+};
+
+void ex9_clasa_abstracta() {
+
+    Cerc c(2);
+
+    std::cout
+        << c.aria()
+        << '\n';
+}
+
+// ex9_clasa_abstracta();
+
+
+/*========================================================
+  EXEMPLUL 10 - METODĂ PUR VIRTUALĂ
+========================================================*/
+
+class Masina {
+public:
+
+    virtual void
+    porneste() = 0;
+};
+
+class Dacia
+    : public Masina {
+
+public:
+
+    void porneste()
+        override {
+
+        std::cout
+            << "Motor pornit\n";
+    }
+};
+
+void ex10_metoda_pur_virtuala() {
+
+    Dacia d;
+
+    d.porneste();
+}
+
+// ex10_metoda_pur_virtuala();
+
+
+/*========================================================
+  EXEMPLUL 11 - CLASĂ ABSTRACTĂ
+  CARE NU POATE FI INSTANTIATĂ
+========================================================*/
+
+class Figura {
+public:
+
+    virtual double
+    perimetru() = 0;
+};
+
+void ex11_nu_se_poate() {
+
+    // Figura f; // eroare
+}
+
+// ex11_nu_se_poate();
+
+
+/*========================================================
+  EXEMPLUL 12 - IMPLEMENTAREA TUTUROR
+  METODELOR ABSTRACTE
+========================================================*/
+
+class Persoana {
+public:
+
+    virtual void afisare() = 0;
+
+    virtual void salut() = 0;
+};
+
+class Student2
+    : public Persoana {
+
+public:
+
+    void afisare()
+        override {
+
+        std::cout
+            << "Student\n";
+    }
+
+    void salut()
+        override {
+
+        std::cout
+            << "Salut!\n";
+    }
+};
+
+void ex12_toate_metodele() {
+
+    Student2 s;
+
+    s.afisare();
+    s.salut();
+}
+
+// ex12_toate_metodele();
+
+
+/*========================================================
+  MAIN
+========================================================*/
+
+int main() {
+
+    // ex1_operator_plus();
+
+    // ex2_operator_egal();
+
+    // ex3_operator_afisare();
+
+    // ex4_operator_unar();
+
+    // ex5_operator_binar();
+
+    // ex6_early_binding();
+
+    // ex7_late_binding();
+
+    // ex8_lant_virtual();
+
+    // ex9_clasa_abstracta();
+
+    // ex10_metoda_pur_virtuala();
+
+    // ex11_nu_se_poate();
+
+    // ex12_toate_metodele();
+
+    return 0;
+}

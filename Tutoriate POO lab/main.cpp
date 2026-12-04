@@ -1,153 +1,138 @@
+/*========================================================
+  EXEMPLU - OPERATORI DIFERIȚI PENTRU CLASA STUDENT
+========================================================*/
+
 #include <iostream>
-#include <string>
 #include <vector>
+#include <string>
+#include <utility>
 
-using namespace std;
+class Student {
 
-// ==========================================
-// Singleton: Configuratia globala a companiei
-// ==========================================
-class ConfigCompanie {
 private:
-    double bonusPerSubordonat;
 
-    ConfigCompanie() : bonusPerSubordonat(100.0) {}
-    ConfigCompanie(const ConfigCompanie&) = delete;
-    ConfigCompanie& operator=(const ConfigCompanie&) = delete;
-
-public:
-    static ConfigCompanie& getInstance() {
-        static ConfigCompanie instance; // se initializeaza o data la primul apel al functiei
-        return instance;
-    }
-
-    double getBonusPerSubordonat() const { return bonusPerSubordonat; }
-    void setBonusPerSubordonat(double valoare) { bonusPerSubordonat = valoare; }
-};
-
-// ==========================================
-// Ierarhia de clase: Angajat, Programator, Manager
-// ==========================================
-class Angajat {
-protected:
-    string nume;
-    double salariuBaza;
+    std::string nume;
+    std::vector<int> note;
+    double alocatie;
 
 public:
-    Angajat(const string& nume, double salariuBaza)
-        : nume(nume), salariuBaza(salariuBaza) {}
 
-    virtual double calculeazaSalariu() const = 0;
-    virtual ~Angajat() {}
-
-    const string& getNume() const { return nume; }
-};
-
-class Programator : public Angajat {
-private:
-    double bonusProiect;
-
-public:
-    Programator(const string& nume, double salariuBaza, double bonusProiect)
-        : Angajat(nume, salariuBaza), bonusProiect(bonusProiect) {}
-
-    double calculeazaSalariu() const override {
-        return salariuBaza + bonusProiect;
+    explicit Student(
+        std::string nume,
+        double alocatie = 0
+    )
+        : nume(std::move(nume)),
+          alocatie(alocatie) {
     }
 
-    void scrieCod() const {
-        cout << "  -> " << nume << " scrie cod C++.\n";
-    }
-};
+    /*----------------------------------
+      Student + string
+      concatenează numele
+    ----------------------------------*/
 
-class Manager : public Angajat {
-private:
-    int nrSubordonati;
+    Student operator+(
+        const std::string& text
+    ) const {
 
-public:
-    Manager(const string& nume, double salariuBaza, int nrSubordonati)
-        : Angajat(nume, salariuBaza), nrSubordonati(nrSubordonati) {}
+        Student copie(*this);
 
-    double calculeazaSalariu() const override {
-        double bonus = ConfigCompanie::getInstance().getBonusPerSubordonat();
-        return salariuBaza + nrSubordonati * bonus;
-    }
+        copie.nume += " ";
+        copie.nume += text;
 
-    void organizeazaSedinta() const {
-        cout << "  -> " << nume << " organizeaza o sedinta cu "
-             << nrSubordonati << " subordonati.\n";
-    }
-};
-
-// ==========================================
-// Factory: Crearea angajatilor
-// ==========================================
-class AngajatFactory {
-public:
-    static Angajat* creeazaProgramator(const string& nume, double salariuBaza, double bonusProiect) {
-        return new Programator(nume, salariuBaza, bonusProiect);
+        return copie;
     }
 
-    static Angajat* creeazaManager(const string& nume, double salariuBaza, int nrSubordonati) {
-        return new Manager(nume, salariuBaza, nrSubordonati);
+    /*----------------------------------
+      Student + int
+      adaugă o notă în catalog
+    ----------------------------------*/
+
+    Student operator+(
+        int nota
+    ) const {
+
+        Student copie(*this);
+
+        copie.note.push_back(nota);
+
+        return copie;
     }
-};
 
-// ==========================================
-// Clasa Echipa: Gestioneaza membrii si memoria
-// ==========================================
-class Echipa {
-private:
-    string numeEchipa;
-    vector<Angajat*> membri;
+    /*----------------------------------
+      Student + double
+      mărește alocația
+    ----------------------------------*/
 
-    Echipa(const Echipa&) = delete;
-    Echipa& operator=(const Echipa&) = delete;
+    Student operator+(
+        double suma
+    ) const {
 
-public:
-    explicit Echipa(const string& numeEchipa) : numeEchipa(numeEchipa) {}
+        Student copie(*this);
 
-    void adaugaMembru(Angajat* angajat) {
-        if (angajat != nullptr) {
-            membri.push_back(angajat);
+        copie.alocatie += suma;
+
+        return copie;
+    }
+
+    friend std::ostream&
+    operator<<(
+        std::ostream& out,
+        const Student& s
+    ) {
+
+        out
+            << "Nume: "
+            << s.nume
+            << '\n';
+
+        out
+            << "Alocatie: "
+            << s.alocatie
+            << '\n';
+
+        out
+            << "Note: ";
+
+        for (int nota : s.note) {
+
+            out
+                << nota
+                << ' ';
         }
-    }
 
-    void afiseazaRaport() const {
-        cout << "=== Echipa: " << numeEchipa << " ===\n";
-        for (size_t i = 0; i < membri.size(); ++i) {
-            cout << membri[i]->getNume()
-                 << " | Salariu total: " << membri[i]->calculeazaSalariu() << " RON\n";
+        out
+            << '\n';
 
-            if (Programator* p = dynamic_cast<Programator*>(membri[i])) {
-                p->scrieCod();
-            } else if (Manager* m = dynamic_cast<Manager*>(membri[i])) {
-                m->organizeazaSedinta();
-            }
-        }
-    }
-
-    ~Echipa() {
-        for (size_t i = 0; i < membri.size(); ++i) {
-            delete membri[i];
-        }
-        membri.clear();
+        return out;
     }
 };
 
-void demoEchipaAvansata() {
-    ConfigCompanie::getInstance().setBonusPerSubordonat(150.0);
+void ex_student_operator_overloading() {
 
-    Echipa echipaCore("Core Platform");
-    echipaCore.adaugaMembru(AngajatFactory::creeazaProgramator("Ana", 6000, 1500));
-    echipaCore.adaugaMembru(AngajatFactory::creeazaManager("Mihai", 8000, 4));
-    echipaCore.adaugaMembru(AngajatFactory::creeazaProgramator("Elena", 6500, 1200));
+    Student s(
+        R"(Ionel)",
+        1000
+    );
 
-    echipaCore.afiseazaRaport();
+    s = s + std::string("Petrache");
+
+    s = s + 10;
+
+    s = s + 9;
+
+    s = s + 8;
+
+    s = s + 250.5;
+
+    std::cout
+        << s;
 }
 
+
 int main() {
-    demoEchipaAvansata();
+
+    ex_student_operator_overloading();
 
     return 0;
 }
+

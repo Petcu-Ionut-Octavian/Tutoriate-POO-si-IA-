@@ -1,0 +1,1050 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{multicol}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 6\\Învățarea Automată - KNN}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Învățarea supervizată}
+
+Învățarea supervizată reprezintă una dintre cele mai importante paradigme din Machine Learning.
+
+Scopul este învățarea unei funcții care asociază fiecărui exemplu de intrare o etichetă corectă.
+
+Pentru antrenare este necesară existența unor date etichetate. Inteligență Artificială Curs 8.pdf
+
+\subsection{Regresie vs Clasificare}
+
+În funcție de tipul etichetei pe care dorim să o prezicem distingem două categorii principale.
+
+\textbf{Regresie}
+
+Eticheta este o valoare continuă.
+
+Exemple:
+
+\begin{itemize}
+\item prețul unei case;
+\item temperatura de mâine;
+\item consumul de energie.
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+Suprafață \(\rightarrow\) Preț
+\end{center}
+
+\textbf{Clasificare}
+
+Eticheta este o valoare discretă.
+
+Exemple:
+
+\begin{itemize}
+\item tipul unui fruct;
+\item spam / non-spam;
+\item bolnav / sănătos.
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+Culoare + Greutate \(\rightarrow\) Tipul fructului
+\end{center}
+
+\subsection{Exemple de probleme}
+
+Exemple de regresie:
+
+\begin{itemize}
+\item estimarea prețului unei locuințe;
+\item estimarea salariului pe baza experienței;
+\item prognoza temperaturii.
+\end{itemize}
+
+Exemple de clasificare:
+
+\begin{itemize}
+\item recunoașterea cifrelor scrise de mână;
+\item clasificarea imaginilor;
+\item diagnostic medical.
+\end{itemize}
+
+\subsection{Modele utilizate}
+
+Pentru regresie:
+
+\begin{itemize}
+\item Regresie Liniară;
+\item kNN Regression.
+\end{itemize}
+
+Pentru clasificare:
+
+\begin{itemize}
+\item k-Nearest Neighbors (kNN);
+\item SVM;
+\item Rețele Neuronale.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} În învățarea supervizată avem nevoie de date etichetate.
+
+\textbf{Obs. 2.} Regresia produce valori numerice continue.
+
+\textbf{Obs. 3.} Clasificarea produce etichete discrete.
+
+\textbf{Obs. 4.} Alegerea unui model depinde de natura problemei și de tipul etichetei care trebuie prezisă.
+
+
+\section{k-Nearest Neighbors (kNN)}
+
+k-Nearest Neighbors (kNN) este unul dintre cei mai simpli și intuitivi algoritmi de Machine Learning.
+
+Ideea principală este că exemplele asemănătoare tind să aibă aceeași etichetă.
+
+\subsection{Ideea algoritmului}
+
+Pentru a clasifica un exemplu nou:
+
+\begin{enumerate}
+\item calculăm distanța față de toate exemplele din setul de antrenare;
+\item alegem cei mai apropiați \(k\) vecini;
+\item realizăm un vot;
+\item atribuim eticheta majoritară.
+\end{enumerate}
+
+\subsection{Exemplu}
+
+Presupunem că vrem să clasificăm un fruct.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Greutate & Culoare & Etichetă \\
+\hline
+100 & Galben & Banană \\
+110 & Galben & Banană \\
+220 & Roșu & Măr \\
+240 & Roșu & Măr \\
+\hline
+\end{tabular}
+\end{center}
+
+Pentru un fruct nou, algoritmul caută cei mai apropiați vecini și folosește etichetele acestora.
+
+\subsection{Alegerea lui k}
+
+Parametrul \(k\) reprezintă numărul de vecini luați în considerare.
+
+Exemple:
+
+\begin{itemize}
+\item \(k=1\) → alegem cel mai apropiat vecin;
+\item \(k=3\) → alegem majoritatea dintre 3 vecini;
+\item \(k=5\) → alegem majoritatea dintre 5 vecini.
+\end{itemize}
+
+\textbf{Observație.}
+
+De regulă alegem valori impare pentru \(k\) pentru a evita egalitățile.
+
+\subsection{Avantaje}
+
+\begin{itemize}
+\item simplu de înțeles;
+\item simplu de implementat;
+\item nu necesită fază complexă de antrenare;
+\item funcționează bine pentru seturi mici de date.
+\end{itemize}
+
+\subsection{Dezavantaje}
+
+\begin{itemize}
+\item necesită calculul multor distanțe;
+\item devine lent pe seturi mari de date;
+\item este sensibil la alegerea lui \(k\);
+\item este sensibil la date nerelevante și la lipsa normalizării.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} kNN este un algoritm de învățare supervizată.
+
+\textbf{Obs. 2.} kNN poate fi utilizat atât pentru clasificare, cât și pentru regresie.
+
+\textbf{Obs. 3.} Alegerea distanței influențează direct performanța algoritmului.
+
+\textbf{Obs. 4.} În practică, datele sunt adesea normalizate înainte de aplicarea kNN.
+
+\section{Distanțe utilizate în kNN}
+
+Algoritmul kNN determină cei mai apropiați vecini folosind o măsură de distanță.
+
+Alegerea distanței poate influența semnificativ performanța modelului.
+
+\subsection{Distanța Euclidiană}
+
+Este cea mai utilizată distanță în practică.
+
+Pentru două puncte
+
+\((x_1,y_1)\)
+
+și
+
+\((x_2,y_2)\)
+
+formula este:
+
+\(d=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}\)
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Punct & Coordonate \\
+\hline
+A & (1,1) \\
+B & (4,5) \\
+\hline
+\end{tabular}
+\end{center}
+
+Calculați distanța Euclidiană dintre A și B.
+
+\subsection{Distanța Manhattan}
+
+Distanța Manhattan măsoară deplasarea pe direcțiile axelor.
+
+Formula:
+
+\(d=|x_1-x_2|+|y_1-y_2|\)
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Punct & Coordonate \\
+\hline
+A & (1,1) \\
+B & (4,5) \\
+\hline
+\end{tabular}
+\end{center}
+
+Calculați distanța Manhattan dintre A și B.
+
+\subsection{Distanța Cosinus}
+
+Distanța Cosinus este bazată pe similitudinea dintre doi vectori.
+
+Formula similitudinii cosinus este:
+
+\(
+\cos(\theta)
+=
+\frac{\vec{x}\cdot\vec{y}}
+{\|\vec{x}\|\|\vec{y}\|}
+\)
+
+Aceasta este utilizată frecvent pentru:
+
+\begin{itemize}
+\item documente;
+\item texte;
+\item recomandări;
+\item NLP.
+\end{itemize}
+
+\subsection{Alegerea distanței}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Distanță & Utilizare \\
+\hline
+Euclidiană & Date numerice \\
+\hline
+Manhattan & Date cu variații mari \\
+\hline
+Cosinus & Texte și vectori de caracteristici \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} kNN clasifică folosind cei mai apropiați vecini.
+
+\textbf{Obs. 2.} Apropierea este definită printr-o măsură de distanță.
+
+\textbf{Obs. 3.} Alegerea distanței poate modifica rezultatul clasificării.
+
+\textbf{Obs. 4.} Distanța Euclidiană este cea mai folosită în exemplele introductive.
+
+\section{Normalizarea caracteristicilor}
+
+Algoritmul kNN se bazează pe calculul distanțelor dintre exemple.
+
+Din acest motiv, valorile caracteristicilor trebuie să fie comparabile.
+
+Dacă o caracteristică are valori foarte mari iar alta are valori foarte mici, distanța va fi dominată de caracteristica cu valori mai mari.
+
+\subsection{De ce este necesară normalizarea?}
+
+Considerăm două caracteristici:
+
+\begin{itemize}
+\item vârstă: între 18 și 60;
+\item venit: între 2000 și 20000.
+\end{itemize}
+
+Diferențele de venit sunt mult mai mari decât diferențele de vârstă.
+
+Astfel, în calculul distanței, venitul va influența rezultatul mai mult decât vârsta.
+
+Pentru a evita această problemă folosim normalizarea.
+
+\subsection{Scalarea Min-Max}
+
+Ideea este transformarea valorilor într-un interval comun, de regulă:
+
+\[
+[0,1]
+\]
+
+Formula este:
+
+\[
+x'=
+\frac{x-x_{min}}
+{x_{max}-x_{min}}
+\]
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Valoare & Valoare normalizată \\
+\hline
+20 & 0.0 \\
+40 & 0.5 \\
+60 & 1.0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Standardizarea}
+
+O altă metodă utilizată frecvent este standardizarea.
+
+Ideea este transformarea datelor astfel încât:
+
+\begin{itemize}
+\item media să fie 0;
+\item deviația standard să fie 1.
+\end{itemize}
+
+Formula este:
+
+\[
+z=
+\frac{x-\mu}{\sigma}
+\]
+
+unde:
+
+\begin{itemize}
+\item \(\mu\) este media;
+\item \(\sigma\) este deviația standard.
+\end{itemize}
+
+\subsection{Când folosim normalizarea?}
+
+Normalizarea este recomandată pentru algoritmii care utilizează distanțe:
+
+\begin{itemize}
+\item kNN;
+\item k-Means;
+\item SVM;
+\item PCA.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Normalizarea nu modifică relațiile dintre exemple.
+
+\textbf{Obs. 2.} kNN funcționează semnificativ mai bine pe date normalizate.
+
+\textbf{Obs. 3.} Scalarea Min-Max transformă valorile în intervalul \([0,1]\).
+
+\textbf{Obs. 4.} Standardizarea produce date cu media 0 și deviația standard 1.
+
+
+\section{Evaluarea performanței modelelor}
+
+După antrenarea unui model de Machine Learning, trebuie să evaluăm cât de bine funcționează pe date noi.
+
+Scopul evaluării este estimarea capacității modelului de a generaliza.
+
+\subsection{Eroare de antrenare și eroare de testare}
+
+Eroarea de antrenare (Training Error) este eroarea calculată pe datele folosite pentru antrenare.
+
+Eroarea de testare (Test Error) este eroarea calculată pe exemple care nu au fost văzute în timpul antrenării.
+
+\textbf{Observație.}
+
+În practică, eroarea de testare este mai importantă decât eroarea de antrenare.
+
+\subsection{Underfitting}
+
+Underfitting apare atunci când modelul este prea simplu și nu reușește să învețe structura datelor.
+
+Caracteristici:
+
+\begin{itemize}
+\item eroare mare pe antrenare;
+\item eroare mare pe testare.
+\end{itemize}
+
+Exemplu:
+
+Încercăm să aproximăm o relație complexă folosind o dreaptă.
+
+\subsection{Overfitting}
+
+Overfitting apare atunci când modelul memorează excesiv datele de antrenare.
+
+Caracteristici:
+
+\begin{itemize}
+\item eroare foarte mică pe antrenare;
+\item eroare mare pe testare.
+\end{itemize}
+
+Modelul funcționează bine pe exemplele cunoscute, dar slab pe exemple noi.
+
+\subsection{Date i.i.d.}
+
+Majoritatea algoritmilor presupun că exemplele sunt:
+
+\begin{itemize}
+\item independent distributed;
+\item identically distributed.
+\end{itemize}
+
+Această proprietate este notată:
+
+\[
+i.i.d.
+\]
+
+și înseamnă că exemplele provin din aceeași distribuție și nu se influențează reciproc.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Un model bun trebuie să generalizeze bine pe date nevăzute.
+
+\textbf{Obs. 2.} Eroarea de testare este principalul criteriu de evaluare.
+
+\textbf{Obs. 3.} Underfitting înseamnă model prea simplu.
+
+\textbf{Obs. 4.} Overfitting înseamnă model prea complex.
+
+\textbf{Obs. 5.} Majoritatea modelelor de Machine Learning presupun că datele sunt i.i.d.
+
+\section{Împărțirea datelor}
+
+În Machine Learning, datele disponibile sunt împărțite în mai multe subseturi pentru a permite antrenarea și evaluarea corectă a modelelor.
+
+Scopul este estimarea performanței modelului pe exemple pe care nu le-a văzut anterior.
+
+\subsection{Train-Test Split}
+
+Cea mai simplă metodă constă în împărțirea datelor în două subseturi:
+
+\begin{itemize}
+\item Training Set;
+\item Test Set.
+\end{itemize}
+
+Training Set este utilizat pentru antrenarea modelului.
+
+Test Set este utilizat pentru evaluarea performanței.
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Subset & Procent \\
+\hline
+Train & 80\% \\
+Test & 20\% \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Train-Validation-Test Split}
+
+Atunci când trebuie aleși hiperparametri, introducem un subset suplimentar:
+
+\begin{itemize}
+\item Training Set;
+\item Validation Set;
+\item Test Set.
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Subset & Procent \\
+\hline
+Train & 60\% \\
+Validation & 20\% \\
+Test & 20\% \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Rolul fiecărui subset}
+
+Training Set:
+
+\begin{itemize}
+\item antrenează modelul.
+\end{itemize}
+
+Validation Set:
+
+\begin{itemize}
+\item alege hiperparametrii;
+\item compară modele diferite.
+\end{itemize}
+
+Test Set:
+
+\begin{itemize}
+\item oferă evaluarea finală.
+\end{itemize}
+
+\subsection{Hiperparametri}
+
+Hiperparametrii sunt valori stabilite înainte de antrenare.
+
+Exemple:
+
+\begin{itemize}
+\item \(k\) în kNN;
+\item numărul de epoci;
+\item rata de învățare;
+\item adâncimea unui arbore de decizie.
+\end{itemize}
+
+\textbf{Observație.}
+
+Setul de test nu trebuie folosit pentru alegerea hiperparametrilor.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Datele de test trebuie să rămână nevăzute în timpul antrenării.
+
+\textbf{Obs. 2.} Validation Set este utilizat pentru alegerea hiperparametrilor.
+
+\textbf{Obs. 3.} Test Set este utilizat o singură dată pentru evaluarea finală.
+
+\textbf{Obs. 4.} O separare incorectă a datelor poate conduce la estimări eronate ale performanței modelului.
+
+
+\section{Cross Validation}
+
+Atunci când evaluăm un model de Machine Learning, rezultatele pot depinde foarte mult de modul în care este realizată împărțirea datelor.
+
+Cross Validation reprezintă o metodă de evaluare care utilizează mai multe împărțiri ale setului de date pentru a obține o estimare mai stabilă a performanței modelului.
+
+\subsection{K-Fold Cross Validation}
+
+Setul de date este împărțit în \(K\) subseturi (fold-uri) aproximativ egale.
+
+La fiecare iterație:
+
+\begin{itemize}
+\item un fold este utilizat pentru testare;
+\item restul \(K-1\) fold-uri sunt utilizate pentru antrenare.
+\end{itemize}
+
+Procesul este repetat de \(K\) ori.
+
+Exemplu pentru:
+
+\(K=5\)
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Iterație & Train & Test \\
+\hline
+1 & Fold 2-5 & Fold 1 \\
+2 & Fold 1,3,4,5 & Fold 2 \\
+3 & Fold 1,2,4,5 & Fold 3 \\
+4 & Fold 1,2,3,5 & Fold 4 \\
+5 & Fold 1-4 & Fold 5 \\
+\hline
+\end{tabular}
+\end{center}
+
+La final se calculează media performanțelor obținute.
+
+\subsection{Leave-One-Out Cross Validation}
+
+Este un caz particular al metodei K-Fold.
+
+Dacă avem \(N\) exemple:
+
+\[
+K=N
+\]
+
+La fiecare pas:
+
+\begin{itemize}
+\item un singur exemplu este utilizat pentru testare;
+\item toate celelalte exemple sunt utilizate pentru antrenare.
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Train & Test \\
+\hline
+2,3,4,5 & 1 \\
+1,3,4,5 & 2 \\
+1,2,4,5 & 3 \\
+1,2,3,5 & 4 \\
+1,2,3,4 & 5 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Avantaje}
+
+\begin{itemize}
+\item utilizează mai eficient datele disponibile;
+\item oferă estimări mai stabile;
+\item reduce dependența de o singură împărțire a datelor.
+\end{itemize}
+
+\subsection{Dezavantaje}
+
+\begin{itemize}
+\item necesită mai mult timp de execuție;
+\item modelul trebuie antrenat de mai multe ori.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} K-Fold Cross Validation este cea mai utilizată metodă de validare.
+
+\textbf{Obs. 2.} Valorile uzuale pentru \(K\) sunt 5 și 10.
+
+\textbf{Obs. 3.} Leave-One-Out produce estimări foarte precise, dar este costisitor computațional.
+
+\textbf{Obs. 4.} Cross Validation este utilizată frecvent pentru alegerea hiperparametrilor și compararea modelelor.
+
+
+
+
+\section{Recapitulare}
+
+\subsection{Regresie vs Clasificare}
+
+\textbf{Regresie}
+
+\begin{itemize}
+\item produce valori continue;
+\item exemple: prețul unei case, temperatura, salariul.
+\end{itemize}
+
+\textbf{Clasificare}
+
+\begin{itemize}
+\item produce etichete discrete;
+\item exemple: spam/non-spam, bolnav/sănătos, tipul unui fruct.
+\end{itemize}
+
+\subsection{k-Nearest Neighbors (kNN)}
+
+Idee:
+
+\begin{enumerate}
+\item calculăm distanțele;
+\item alegem cei mai apropiați \(k\) vecini;
+\item realizăm un vot;
+\item atribuim eticheta majoritară.
+\end{enumerate}
+
+\textbf{Obs.}
+
+Valori uzuale pentru \(k\): 3, 5, 7.
+
+\subsection{Distanțe}
+
+\textbf{Distanța Euclidiană}
+
+\(d=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}\)
+
+\textbf{Distanța Manhattan}
+
+\(d=|x_1-x_2|+|y_1-y_2|\)
+
+\textbf{Distanța Cosinus}
+
+Utilizată frecvent pentru texte și documente.
+
+\subsection{Normalizare}
+
+\textbf{Scalare Min-Max}
+
+\(x'=\frac{x-x_{min}}{x_{max}-x_{min}}\)
+
+Transformă valorile în intervalul:
+
+\([0,1]\)
+
+\textbf{Standardizare}
+
+\(z=\frac{x-\mu}{\sigma}\)
+
+Produce date cu:
+
+\begin{itemize}
+\item media 0;
+\item deviația standard 1.
+\end{itemize}
+
+\subsection{Overfitting și Underfitting}
+
+\textbf{Underfitting}
+
+\begin{itemize}
+\item model prea simplu;
+\item eroare mare pe train;
+\item eroare mare pe test.
+\end{itemize}
+
+\textbf{Overfitting}
+
+\begin{itemize}
+\item model prea complex;
+\item eroare mică pe train;
+\item eroare mare pe test.
+\end{itemize}
+
+\subsection{Împărțirea datelor}
+
+\textbf{Train Set}
+
+Folosit pentru antrenare.
+
+\textbf{Validation Set}
+
+Folosit pentru alegerea hiperparametrilor.
+
+\textbf{Test Set}
+
+Folosit pentru evaluarea finală.
+
+\subsection{Cross Validation}
+
+\textbf{K-Fold}
+
+Datele sunt împărțite în \(K\) fold-uri.
+
+Modelul este antrenat și testat de \(K\) ori.
+
+\textbf{Leave-One-Out}
+
+Caz particular în care:
+
+\(K=N\)
+
+unde \(N\) reprezintă numărul exemplelor.
+
+\subsection{Idei de reținut}
+
+\begin{enumerate}
+\item kNN este un algoritm de învățare supervizată.
+\item kNN utilizează distanțe pentru a găsi vecinii.
+\item Datele trebuie normalizate înainte de aplicarea kNN.
+\item Un model bun trebuie să generalizeze pe date nevăzute.
+\item Overfitting înseamnă memorarea excesivă a datelor.
+\item Validation Set este utilizat pentru alegerea hiperparametrilor.
+\item Test Set este utilizat doar pentru evaluarea finală.
+\item Cross Validation oferă o estimare mai stabilă a performanței.
+\end{enumerate}
+
+
+
+
+
+
+\section{Exerciții}
+
+\subsection{Ex. 1 - Regresie sau Clasificare?}
+
+Indicați tipul problemei pentru fiecare situație:
+
+\begin{enumerate}
+\item Estimarea prețului unei locuințe.
+\item Determinarea speciei unei flori.
+\item Estimarea temperaturii de mâine.
+\item Detectarea mesajelor spam.
+\item Estimarea salariului unei persoane.
+\end{enumerate}
+
+\subsection{Ex. 2 - Algoritmul kNN}
+
+Considerăm următorul set de antrenare (galben = 1, roșu = 0):
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Greutate & Culoare & Etichetă \\
+\hline
+100 & Galben & Banană \\
+110 & Galben & Banană \\
+220 & Roșu & Măr \\
+240 & Roșu & Măr \\
+\hline
+\end{tabular}
+\end{center}
+
+Pentru \(k=1\), ce etichetă va primi un fruct cu:
+
+\begin{center}
+Greutate = 105
+\end{center}
+
+\begin{center}
+Culoare = Galben
+\end{center}
+
+...........................................
+
+\subsection{Ex. 3 - Distanța Euclidiană}
+
+Pentru clasificarea unui fruct folosind kNN se utilizează caracteristicile:
+
+\begin{itemize}
+\item greutate (g);
+\item conținut de zahăr (%).
+\end{itemize}
+
+Fructul de test are coordonatele:
+
+\(T=(180,12)\)
+
+Exemplele din setul de antrenare sunt:
+
+\(A=(150,10)\)
+
+\(B=(200,18)\)
+
+Calculați distanțele Euclidiene:
+
+\(d(T,A)\)
+
+și
+
+\(d(T,B)\)
+
+și precizați care este cel mai apropiat vecin.
+
+...........................................
+
+\subsection{Ex. 4 - Cei mai apropiați vecini}
+
+Considerăm următorul set de date:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+ID & (x,y) & Etichetă \\
+\hline
+A & (1,1) & Roșu \\
+B & (2,3) & Albastru \\
+C & (4,2) & Roșu \\
+D & (6,5) & Albastru \\
+E & (7,3) & Albastru \\
+\hline
+\end{tabular}
+\end{center}
+
+Fie punctul neetichetat
+
+\(P=(5,3)\).
+
+Folosiți distanța Manhattan pentru a calcula:
+
+\begin{enumerate}
+\item distanța de la \(P\) la fiecare exemplu;
+\item cei mai apropiați 3 vecini;
+\item eticheta prezisă de kNN pentru \(k=3\);
+\item gradul de încredere (procentul de vecini care votează pentru eticheta câștigătoare).
+\end{enumerate}
+
+...........................................
+
+\subsection{Ex. 5 - Normalizarea caracteristicilor}
+
+Considerăm următorul set de date:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Persoană & Venit (RON) \\
+\hline
+A & 8000 \\
+B & 2000 \\
+C & 14000 \\
+D & 5000 \\
+E & 11000 \\
+\hline
+\end{tabular}
+\end{center}
+
+Aplicați normalizarea Min-Max în intervalul \([0,1]\) și completați tabelul:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Persoană & Venit normalizat \\
+\hline
+A & ............ \\
+B & ............ \\
+C & ............ \\
+D & ............ \\
+E & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+Formula utilizată este:
+
+\(x'=\frac{x-x_{min}}{x_{max}-x_{min}}\)
+
+\subsection{Ex. 6 - Underfitting sau Overfitting?}
+
+Precizați situația corespunzătoare:
+
+\begin{enumerate}
+\item Eroare mare pe train și eroare mare pe test.
+\item Eroare foarte mică pe train și eroare mare pe test.
+\item Model prea simplu.
+\item Model prea complex.
+\end{enumerate}
+
+\subsection{Ex. 7 - Train, Validation, Test}
+
+Asociați fiecare subset cu rolul său:
+
+\begin{multicols}{2}
+
+\textbf{Subseturi}
+
+\begin{itemize}
+\item Train Set
+\item Validation Set
+\item Test Set
+\end{itemize}
+
+\columnbreak
+
+\textbf{Roluri}
+
+\begin{itemize}
+\item evaluare finală;
+\item antrenare;
+\item alegerea hiperparametrilor.
+\end{itemize}
+
+\end{multicols}
+
+\subsection{Ex. 8 - Hiperparametri}
+
+Dați trei exemple de hiperparametri utilizați în Machine Learning.
+
+...........................................
+
+\subsection{Ex. 9 - Cross Validation}
+
+Considerăm:
+
+\(K=5\)
+
+Câte modele sunt antrenate în cadrul procedurii K-Fold Cross Validation?
+
+...........................................
+
+
+\subsection{Ex. 10 - Recapitulare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item kNN este un algoritm de învățare ............ .
+\item Parametrul \(k\) reprezintă numărul de ............ .
+\item Distanța ............ folosește rădăcina pătrată.
+\item Min-Max Scaling transformă datele în intervalul ............ .
+\item Underfitting înseamnă model prea ............ .
+\item Overfitting înseamnă model prea ............ .
+\item Validation Set este utilizat pentru alegerea ............ .
+\item Cross Validation oferă o estimare mai ............ a performanței.
+\end{enumerate}
+
+\newpage
+
+\subsection{Răspunsuri}
+
+\begin{enumerate}
+\item Regresie, Clasificare, Regresie, Clasificare, Regresie.
+\item Banană.
+\item B.
+\item C,E si B sau D. Albastru. Incredere 2/3.
+\item 0,5; 0; 1; 0,25; 0,75.
+\item Underfitting, Overfitting, Underfitting, Overfitting.
+\item Train→antrenare, Validation→hiperparametri, Test→evaluare finală.
+\item Exemple: \(k\) în kNN, learning rate, numărul de epoci.
+\item 5 modele.
+\item supervizată, vecini, Euclidiană, \([0,1]\), simplu, complex, hiperparametrilor, stabilă.
+\end{enumerate}
+
+
+
+
+
+\end{document}

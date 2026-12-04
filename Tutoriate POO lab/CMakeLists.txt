@@ -10,4 +10,6 @@ add_executable(Tutoriate_POO_lab main.cpp
         "Tutoriat 4"
         "Problema diamantului"
         "Tutoriat 5"
-        "Tutoriat 5 extra")
+        "Tutoriat 5 extra"
+        "Tutoriat 6"
+        "Tutoriat 6 extra")

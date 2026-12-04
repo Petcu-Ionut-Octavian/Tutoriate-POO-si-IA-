@@ -1,0 +1,944 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{geometry}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 6\\Polimorfism si suprascrierea operatorilor}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Polimorfism}
+
+Polimorfismul reprezintă unul dintre principiile fundamentale ale Programării Orientate pe Obiecte.
+
+Cuvântul provine din limba greacă:
+
+\begin{itemize}
+\item poly = multe;
+\item morph = forme.
+\end{itemize}
+
+Prin urmare, polimorfismul reprezintă capacitatea unui obiect de a lua mai multe forme.
+
+\textbf{Un exemplu clasic de polimorfism:}
+
+\begin{itemize}
+\item Un bărbat, de-a lungul vieții, poate îndeplini mai multe funcții: iubit, soț, tată, bunic etc.
+\end{itemize}
+
+\subsection{Definiția teoretică a polimorfismului}
+
+Polimorfismul reprezintă mecanismul prin care aceeași interfață poate avea implementări diferite.
+
+Astfel, aceeași operație poate produce comportamente diferite în funcție de obiectul asupra căruia este aplicată.
+
+\subsection{Definiția practică a polimorfismului}
+
+În C++, polimorfismul permite utilizarea unui obiect derivat prin intermediul unui pointer sau al unei referințe către clasa de bază.
+
+În funcție de tipul real al obiectului, poate fi apelată implementarea corespunzătoare.
+
+Exemplu:
+
+\begin{verbatim}
+Animal* p = new Dog();
+\end{verbatim}
+
+Același pointer de tip \(Animal*\) poate referi obiecte diferite:
+
+\begin{verbatim}
+Animal* p1 = new Dog();
+Animal* p2 = new Cat();
+Animal* p3 = new Bird();
+\end{verbatim}
+
+\subsection{Forme de polimorfism în C++}
+
+Principalele forme de polimorfism sunt:
+
+\begin{itemize}
+\item Overloading (supraîncărcare);
+\item Operator Overloading;
+\item Overriding;
+\item Polimorfism prin metode virtuale;
+\item Upcasting;
+\item Clase abstracte.
+\end{itemize}
+
+Primele forme sunt rezolvate la compilare și poartă numele de polimorfism static.
+
+Metodele virtuale sunt rezolvate la execuție și poartă numele de polimorfism dinamic.
+
+\subsection{Observații importante despre polimorfism}
+
+\textbf{Obs. 1.} Polimorfismul permite reutilizarea aceleiași interfețe pentru obiecte diferite.
+
+\textbf{Obs. 2.} Polimorfismul static este rezolvat la compilare.
+
+\textbf{Obs. 3.} Polimorfismul dinamic este rezolvat la execuție.
+
+\textbf{Obs. 4.} Metodele virtuale reprezintă principalul mecanism de implementare a polimorfismului dinamic în C++.
+
+\textbf{Obs. 5.} Polimorfismul funcționează împreună cu moștenirea și upcasting-ul.
+
+\textbf{Obs. 6.} Fără moștenire nu poate exista Overriding și nici polimorfism dinamic.
+
+
+
+\section{Operator Overloading}
+
+Polimorfismul static poate fi implementat prin supraîncărcarea operatorilor.
+
+Ideea principală este că operatorii sunt tratați ca metode și pot primi implementări specifice pentru clasele definite de utilizator.
+
+\subsection{Motivație}
+
+Considerăm următoarea clasă:
+
+\begin{verbatim}
+class Complex {
+public:
+    int re;
+    int im;
+};
+\end{verbatim}
+
+Am dori să putem scrie:
+
+\begin{verbatim}
+Complex c3 = c1 + c2;
+\end{verbatim}
+
+în locul unei funcții de forma:
+
+\begin{verbatim}
+Complex suma(c1,c2);
+\end{verbatim}
+
+Pentru acest lucru folosim Operator Overloading.
+
+\subsection{Operatori care pot fi supraîncărcați}
+
+Majoritatea operatorilor din C++ pot fi supraîncărcați.
+
+Exemple:
+
+\begin{itemize}
+\item +
+\item -
+\item *
+\item /
+\item ==
+\item !=
+\item <
+\item >
+\item <=
+\item >=
+\item <<
+\item >>
+\item ++
+\item --
+\item \texttt{[]}
+\item ()
+\end{itemize}
+
+\subsection{Operatori care nu pot fi supraîncărcați}
+
+Există câțiva operatori care nu pot fi supraîncărcați.
+
+Exemple:
+
+\begin{itemize}
+\item .
+\item ::
+\item ?:
+\item sizeof
+\item typeid
+\end{itemize}
+
+\textbf{Observație.}
+
+Nu orice operator din limbaj poate fi redefinit.
+
+\subsection{Supraîncărcarea operatorului +}
+
+Exemplu:
+
+\begin{verbatim}
+class Complex {
+public:
+
+    int re;
+    int im;
+
+    Complex operator+(
+        const Complex& other
+    ) const {
+
+        Complex rez;
+
+        rez.re = re + other.re;
+        rez.im = im + other.im;
+
+        return rez;
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Complex c3 = c1 + c2;
+\end{verbatim}
+
+\textbf{Observație.}
+
+Operatorul + este un operator binar și primește un operand explicit.
+
+Celălalt operand este obiectul curent.
+
+\subsection{Supraîncărcarea operatorului ==}
+
+Exemplu:
+
+\begin{verbatim}
+bool operator==(
+    const Complex& other
+) const {
+
+    return re == other.re &&
+           im == other.im;
+}
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+if(c1 == c2)
+{
+    ...
+}
+\end{verbatim}
+
+Acum două obiecte pot fi comparate direct.
+
+\subsection{Supraîncărcarea operatorului <<}
+
+Operatorul << este utilizat de obicei pentru afișare.
+
+Exemplu:
+
+\begin{verbatim}
+friend std::ostream& operator<<(
+    std::ostream& out,
+    const Complex& c
+) {
+
+    out << c.re
+        << "+"
+        << c.im
+        << "i";
+
+    return out;
+}
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+std::cout << c;
+\end{verbatim}
+
+\subsection{Operatori unari și operatori binari}
+
+Operatorii unari lucrează cu un singur operand.
+
+Exemple:
+
+\begin{itemize}
+\item ++
+\item --
+\item !
+\end{itemize}
+
+Operatorii binari lucrează cu doi operanzi.
+
+Exemple:
+
+\begin{itemize}
+\item +
+\item -
+\item *
+\item ==
+\end{itemize}
+
+Operatorii ternari lucrează cu trei operanzi.
+
+Exemple:
+
+\begin{itemize}
+\item ?:
+\end{itemize}
+
+Numărul parametrilor unei funcții operator depinde de tipul operatorului.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Operatorii trebuie priviți ca metode obișnuite.
+
+\textbf{Obs. 2.} Pentru fiecare operator trebuie stabilite:
+\begin{itemize}
+\item tipul returnat;
+\item lista parametrilor.
+\end{itemize}
+
+\textbf{Obs. 3.} Parametrii se transmit de regulă prin referință constantă.
+
+\textbf{Obs. 4.} Returnarea prin valoare poate implica apelul constructorului de copiere.
+
+\textbf{Obs. 5.} Supraîncărcarea operatorilor reprezintă o formă de polimorfism static deoarece este rezolvată la compilare.
+
+\textbf{Obs. 6.} La supraîncărcarea operatorului \texttt{<<} folosim frecvent cuvântul cheie \texttt{friend}, deoarece funcția nu este metodă a clasei și are nevoie de acces la membrii privați ai obiectului pentru a realiza afișarea.
+
+\textbf{Obs. 7.} Operatorul ?: este singurul operator ternar din C++ și nu poate fi supraîncărcat.
+
+
+\section{Optimizări la supraîncărcarea operatorilor}
+
+Atunci când supraîncărcăm operatori, este important să evităm copieri inutile ale obiectelor.
+
+Utilizarea referințelor și a referințelor constante poate reduce semnificativ costul execuției.
+
+\subsection{Transmiterea prin valoare}
+
+Exemplu:
+
+\begin{verbatim}
+Complex operator+(
+    Complex other
+) const
+{
+    ...
+}
+\end{verbatim}
+
+În această situație, parametrul este copiat la apelul funcției.
+
+Pentru obiecte mari, această copie poate fi costisitoare.
+
+\subsection{Transmiterea prin referință constantă}
+
+Exemplu:
+
+\begin{verbatim}
+Complex operator+(
+    const Complex& other
+) const
+{
+    ...
+}
+\end{verbatim}
+
+Nu mai este creată o copie a obiectului.
+
+În plus, utilizarea lui \texttt{const} garantează faptul că parametrul nu poate fi modificat.
+
+\subsection{Returnarea prin valoare}
+
+Exemplu:
+
+\begin{verbatim}
+Complex operator+(
+    const Complex& other
+) const
+{
+    Complex rez;
+
+    ...
+
+    return rez;
+}
+\end{verbatim}
+
+Returnarea prin valoare este metoda utilizată cel mai frecvent pentru operatorii aritmetici.
+
+\subsection{De ce folosim const?}
+
+Exemplu:
+
+\begin{verbatim}
+bool operator==(
+    const Complex& other
+) const
+{
+    ...
+}
+\end{verbatim}
+
+Primul \texttt{const} protejează parametrul.
+
+Al doilea \texttt{const} garantează că metoda nu modifică obiectul curent.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Parametrii operatorilor se transmit de regulă prin referință constantă.
+
+\textbf{Obs. 2.} Transmiterea prin referință constantă evită apelul constructorului de copiere.
+
+\textbf{Obs. 3.} Operatorii de comparație și afișare ar trebui declarați \texttt{const} ori de câte ori este posibil.
+
+\textbf{Obs. 4.} Returnarea prin valoare este preferată pentru operatorii aritmetici precum \texttt{+}, \texttt{-} și \texttt{*}.
+
+
+
+\section{Late Binding vs Early Binding}
+
+În C++, apelul unei funcții poate fi rezolvat fie la compilare, fie la execuție.
+
+Aceste două mecanisme poartă numele de Early Binding și Late Binding.
+
+\subsection{Early Binding}
+
+Early Binding (sau Static Binding) reprezintă asocierea apelului unei funcții la momentul compilării.
+
+Compilatorul cunoaște exact ce funcție trebuie apelată și generează codul corespunzător.
+
+Exemplu:
+
+\begin{verbatim}
+class Animal {
+public:
+    void sunet() {
+        std::cout << "Animal\n";
+    }
+};
+
+int main() {
+
+    Animal a;
+
+    a.sunet();
+}
+\end{verbatim}
+
+În acest caz, funcția ce va fi executată este cunoscută încă de la compilare.
+
+\textbf{Observație.}
+
+Overloading și Operator Overloading sunt exemple de polimorfism static și utilizează Early Binding.
+
+\subsection{Late Binding}
+
+Late Binding (sau Dynamic Binding) reprezintă asocierea apelului unei funcții la momentul execuției.
+
+Funcția care va fi apelată depinde de tipul real al obiectului.
+
+Pentru a obține acest comportament este necesar să folosim cuvântul cheie:
+
+\begin{verbatim}
+virtual
+\end{verbatim}
+
+Exemplu:
+
+\begin{verbatim}
+class Animal {
+public:
+
+    virtual void sunet() {
+        std::cout << "Animal\n";
+    }
+};
+
+class Dog : public Animal {
+public:
+
+    void sunet() override {
+        std::cout << "Ham Ham\n";
+    }
+};
+\end{verbatim}
+
+\subsection{Exemplu comparativ}
+
+Fără virtual:
+
+\begin{verbatim}
+Animal* p = new Dog();
+
+p->sunet();
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+Animal
+\end{verbatim}
+
+Cu virtual:
+
+\begin{verbatim}
+Animal* p = new Dog();
+
+p->sunet();
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+Ham Ham
+\end{verbatim}
+
+În al doilea caz, decizia este luată la execuție.
+
+\subsection{Comparație}
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Caracteristică & Early Binding & Late Binding \\
+\hline
+Momentul deciziei & Compilare & Execuție \\
+\hline
+Viteză & Mai rapid & Puțin mai lent \\
+\hline
+Necesită virtual & Nu & Da \\
+\hline
+Polimorfism dinamic & Nu & Da \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Early Binding este utilizat atunci când compilatorul poate determina exact funcția apelată.
+
+\textbf{Obs. 2.} Late Binding este utilizat pentru implementarea polimorfismului dinamic.
+
+\textbf{Obs. 3.} Metodele virtuale fac parte din categoria Late Binding Polymorphism.
+
+\textbf{Obs. 4.} Tipul real al obiectului este cel care determină metoda apelată în cazul Late Binding.
+
+\textbf{Obs. 5.} Late Binding funcționează împreună cu moștenirea, overriding-ul și upcasting-ul.
+
+
+
+
+
+\section{Exerciții}
+
+\subsection{Ex. 1 - Polimorfism}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Polimorfismul reprezintă capacitatea unui obiect de a lua mai multe ............ .
+\item Polimorfismul static este rezolvat la ............ .
+\item Polimorfismul dinamic este rezolvat la ............ .
+\item Metodele virtuale implementează polimorfismul ............ .
+\end{enumerate}
+
+\subsection{Ex. 2 - Operator Overloading}
+
+Considerăm declarația:
+
+\begin{verbatim}
+Complex c3 = c1 + c2;
+\end{verbatim}
+
+Ce operator este supraîncărcat?
+
+\begin{enumerate}
+\item operator+
+\item operator*
+\item operator==
+\item operator<<
+\end{enumerate}
+
+\subsection{Ex. 3 - Operatori supraîncărcabili}
+
+Indicați care dintre următorii operatori pot fi supraîncărcați:
+
+\begin{itemize}
+\item +
+\item ==
+\item []
+\item <<
+\item .
+\item ::
+\item ?:
+\end{itemize}
+
+\subsection{Ex. 4 - Operatorul +}
+
+a) Completați implementarea pentru adunarea a două numere complexe:
+
+\begin{verbatim}
+class Complex {
+
+public:
+
+    int re;
+
+    int im;
+
+    Complex operator+(
+
+        ............
+
+    ) const {
+
+        Complex rez;
+
+        rez.re = ............;
+
+        rez.im = ............;
+
+        return rez;
+    }
+};
+\end{verbatim}
+
+\bigskip
+
+b) Completați implementarea pentru adunarea a două fracții:
+
+\begin{verbatim}
+class Fractie {
+
+public:
+
+    int numarator;
+
+    int numitor;
+
+    Fractie operator+(
+
+        ............
+
+    ) const {
+
+        Fractie rez;
+
+        rez.numarator =
+            ............;
+
+        rez.numitor =
+            ............;
+
+        return rez;
+    }
+};
+\end{verbatim}
+
+(indicatie: const, \&)
+
+\subsection{Ex. 5 - Operatorul <<}
+
+De ce operatorul \texttt{<<} este implementat de regulă ca funcție \texttt{friend}?
+
+\bigskip
+
+....................................................................
+
+\bigskip
+
+....................................................................
+
+\bigskip
+
+....................................................................
+
+\subsection{Ex. 6 - Metode virtuale}
+
+Determinați afișarea:
+
+\begin{verbatim}
+class Animal {
+public:
+
+    virtual void sunet() {
+        std::cout << "Animal";
+    }
+};
+
+class Dog : public Animal {
+public:
+
+    void sunet() override {
+        std::cout << "Dog";
+    }
+};
+
+Animal* p = new Dog();
+
+p->sunet();
+\end{verbatim}
+
+Rezultat:
+
+................................................................
+
+\subsection{Ex. 7 - Early Binding vs Late Binding}
+
+Completați tabelul:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Caracteristică & Early Binding & Late Binding \\
+\hline
+Momentul deciziei & ............ & ............ \\
+\hline
+Necesită virtual & ............ & ............ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Ex. 8 - Clase abstracte}
+
+Care dintre următoarele clase sunt abstracte?
+
+\begin{verbatim}
+class A {
+public:
+    virtual void f() = 0;
+};
+
+class B : public A {
+};
+
+class C : public A {
+public:
+    void f() override {
+    }
+};
+\end{verbatim}
+
+....................................................................
+
+\subsection{Ex. 9 - Metode pur virtuale}
+
+Completați declarația unei metode pur virtuale:
+
+\begin{verbatim}
+virtual void desen() ............ ;
+\end{verbatim}
+
+\newpage
+
+\subsection{Ex. 10 - Recapitulare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Overloading este o formă de polimorfism ............ .
+\item Operator Overloading este rezolvat la ............ .
+\item Metodele virtuale folosesc ............ Binding.
+\item O clasă care conține o metodă pur virtuală este o clasă ............ .
+\item Pentru afișarea obiectelor folosim de regulă operatorul ............ .
+\item O clasă derivată trebuie să implementeze toate metodele ............ pentru a deveni concretă.
+\end{enumerate}
+
+\newpage
+
+\subsection{Răspunsuri Ex. 10}
+
+\begin{enumerate}
+
+\item Overloading este o formă de polimorfism \textbf{static}.
+
+\item Operator Overloading este rezolvat la \textbf{compilare}.
+
+\item Metodele virtuale folosesc \textbf{Late} Binding.
+
+\item O clasă care conține o metodă pur virtuală este o clasă \textbf{abstractă}.
+
+\item Pentru afișarea obiectelor folosim de regulă operatorul \textbf{<<}.
+
+\item O clasă derivată trebuie să implementeze toate metodele \textbf{pur virtuale} pentru a deveni concretă.
+
+\end{enumerate}
+
+
+
+\section{Observații Moderne C++}
+
+\subsection{Pass by Value and Move}
+
+În C++ modern, pentru tipuri precum
+
+\begin{itemize}
+\item std::string
+\item std::vector
+\item std::map
+\item std::set
+\end{itemize}
+
+este frecvent utilizată tehnica:
+
+\begin{verbatim}
+pass by value and move
+\end{verbatim}
+
+În loc de:
+
+\begin{verbatim}
+explicit Student(
+    const std::string& nume
+)
+    : nume(nume)
+{
+}
+\end{verbatim}
+
+putem scrie:
+
+\begin{verbatim}
+explicit Student(
+    std::string nume
+)
+    : nume(std::move(nume))
+{
+}
+\end{verbatim}
+
+Avantajul este că, pentru obiectele temporare, se evită copiile inutile și se poate utiliza mecanismul de mutare (move semantics).
+
+\textbf{Obs. 1.}
+
+Pass by value and move este o tehnică recomandată în C++ modern pentru parametrii care trebuie copiați în interiorul obiectului.
+
+\subsection{std::move}
+
+Funcția
+
+\begin{verbatim}
+std::move(...)
+\end{verbatim}
+
+nu mută efectiv obiectul.
+
+Ea realizează doar o conversie care permite utilizarea constructorului de mutare sau a operatorului de mutare.
+
+Exemplu:
+
+\begin{verbatim}
+std::string nume = "Ionel";
+
+Student s(
+    std::move(nume)
+);
+\end{verbatim}
+
+După această operație, conținutul lui
+
+\begin{verbatim}
+nume
+\end{verbatim}
+
+nu mai trebuie considerat valid din punct de vedere logic.
+
+\textbf{Obs. 2.}
+
+std::move nu mută datele; el doar permite mutarea lor.
+
+\subsection{Raw String Literals}
+
+C++ oferă posibilitatea definirii șirurilor folosind:
+
+\begin{verbatim}
+R"( ... )"
+\end{verbatim}
+
+Acestea se numesc Raw String Literals.
+
+Exemplu:
+
+\begin{verbatim}
+R"(Ionel)"
+\end{verbatim}
+
+este echivalent cu:
+
+\begin{verbatim}
+"Ionel"
+\end{verbatim}
+
+\subsection{Avantajele Raw String Literals}
+
+Acestea devin utile atunci când șirul conține:
+
+\begin{itemize}
+\item ghilimele;
+\item caractere de escape;
+\item căi Windows;
+\item expresii regulate.
+\end{itemize}
+
+Exemplu clasic:
+
+\begin{verbatim}
+std::string cale =
+R"(C:\Users\Ionut\Desktop)";
+\end{verbatim}
+
+În acest caz nu mai este necesară dublarea caracterului \texttt{\textbackslash}.
+
+\textbf{Obs. 3.}
+
+Pentru șiruri simple precum
+
+\begin{verbatim}
+"Ionel"
+\end{verbatim}
+
+și
+
+\begin{verbatim}
+R"(Ionel)"
+\end{verbatim}
+
+nu există nicio diferență practică.
+
+\subsection{Despre \#include <utility>}
+
+Standardul definește
+
+\begin{verbatim}
+std::move
+\end{verbatim}
+
+în antetul:
+
+\begin{verbatim}
+<utility>
+\end{verbatim}
+
+În multe implementări moderne funcționează și fără acest include deoarece este inclus indirect de alte biblioteci.
+
+\textbf{Obs. 4.}
+
+Din punct de vedere al standardului C++, utilizarea lui
+
+\begin{verbatim}
+std::move
+\end{verbatim}
+
+ar trebui însoțită de
+
+\begin{verbatim}
+#include <utility>
+\end{verbatim}
+
+chiar dacă programul compilează și fără acesta.
+
+\end{document}
