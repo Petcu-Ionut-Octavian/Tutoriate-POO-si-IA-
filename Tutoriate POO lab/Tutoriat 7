@@ -417,6 +417,190 @@ void ex14_divizare() {
 
 
 /*========================================================
+  EXEMPLUL 15 - MOȘTENIREA EXCEPȚIILOR
+========================================================*/
+
+class NetworkException {
+};
+
+class TimeoutException
+    : public NetworkException {
+};
+
+void ex15_mostenire_exceptii() {
+
+    try {
+
+        throw TimeoutException();
+    }
+    catch (
+        const TimeoutException& e
+    ) {
+
+        std::cout
+            << "Timeout\n";
+    }
+    catch (
+        const NetworkException& e
+    ) {
+
+        std::cout
+            << "Network\n";
+    }
+}
+
+// ex15_mostenire_exceptii();
+
+
+/*========================================================
+  EXEMPLUL 16 - ORDINEA CATCH-URILOR
+========================================================*/
+
+class AuthException {
+};
+
+class PasswordException
+    : public AuthException {
+};
+
+void ex16_ordinea_catchurilor() {
+
+    try {
+
+        throw PasswordException();
+    }
+    catch (
+        const AuthException& e
+    ) {
+
+        std::cout
+            << "Auth\n";
+    }
+    catch (
+        const PasswordException& e
+    ) {
+
+        std::cout
+            << "Password\n";
+    }
+}
+
+/*
+Întrebare:
+Ce se afișează?
+
+Răspuns:
+Auth
+*/
+
+// ex16_ordinea_catchurilor();
+
+
+/*========================================================
+  EXEMPLUL 17 - CONVERSIE INT -> FLOAT ?
+========================================================*/
+
+void ex17_int_float() {
+
+    try {
+
+        throw 42;
+    }
+    catch (float x) {
+
+        std::cout
+            << "float\n";
+    }
+    catch (int x) {
+
+        std::cout
+            << "int\n";
+    }
+}
+
+// ex17_int_float();
+
+
+/*========================================================
+  EXEMPLUL 18 - CONVERSIE CHAR -> INT ?
+========================================================*/
+
+void ex18_char_int() {
+
+    try {
+
+        throw 'X';
+    }
+    catch (int x) {
+
+        std::cout
+            << "int\n";
+    }
+    catch (char x) {
+
+        std::cout
+            << "char\n";
+    }
+}
+
+// ex18_char_int();
+
+
+/*========================================================
+  EXEMPLUL 19 - DERIVATĂ PRINSĂ CA BAZĂ
+========================================================*/
+
+class InputException {
+};
+
+class InvalidEmailException
+    : public InputException {
+};
+
+void ex19_prinsa_ca_baza() {
+
+    try {
+
+        throw InvalidEmailException();
+    }
+    catch (
+        const InputException& e
+    ) {
+
+        std::cout
+            << "InputException\n";
+    }
+}
+
+// ex19_prinsa_ca_baza();
+
+
+/*========================================================
+  EXEMPLUL 20 - EXCEPTION STANDARD
+========================================================*/
+
+void ex20_exception() {
+
+    try {
+
+        throw std::runtime_error(
+            "Database timeout"
+        );
+    }
+    catch (
+        const std::exception& e
+    ) {
+
+        std::cout
+            << e.what()
+            << '\n';
+    }
+}
+
+// ex20_exception();
+
+
+/*========================================================
   MAIN
 ========================================================*/
 
@@ -449,6 +633,18 @@ int main() {
     // ex13_input_invalid();
 
     // ex14_divizare();
+
+    // ex15_mostenire_exceptii();
+
+    // ex16_ordinea_catchurilor();
+
+    // ex17_int_float();
+
+    // ex18_char_int();
+
+    // ex19_prinsa_ca_baza();
+
+    // ex20_exception();
 
     return 0;
 }

@@ -1,0 +1,1093 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{geometry}
+\usepackage{multicol}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 7\\Exceptii}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Excepții}
+
+Excepțiile reprezintă erori neprevăzute care apar în timpul execuției unui program.
+
+Spre deosebire de erorile de compilare, excepțiile apar la rularea programului și pot conduce la oprirea execuției dacă nu sunt tratate corespunzător.
+
+\subsection{Ce este o excepție?}
+
+O excepție reprezintă o situație anormală care apar în timpul execuției unui program și care împiedică desfășurarea normală a acestuia.
+
+Exemple:
+
+\begin{itemize}
+\item împărțire la zero;
+\item fișier inexistent;
+\item conxiune eșuată la baza de date;
+\item input invalid primit de la utilizator;
+\item conversie imposibilă între tipuri de date.
+\end{itemize}
+
+\subsection{Exemple de excepții}
+
+În practică, pot apărea situații precum:
+
+\begin{itemize}
+\item conexiunea la baza de date a eșuat;
+\item fișierul nu a putut fi deschis;
+\item conversia unei valori a eșuat;
+\item utilizatorul a introdus date invalide.
+\end{itemize}
+
+Aceste situații nu pot fi întotdeauna anticipate la compilare și trebuie gestionate în timpul rulării programului.
+
+\subsection{De ce folosim excepții?}
+
+Înainte de introducerea excepțiilor, tratarea eorilor era mai dificilă și conducea frecvent la cod complex și greu de întreținut.
+
+Excepțiile permit:
+
+\begin{itemize}
+\item detectarea erorilor;
+\item separarea codului normal de codul de tratare a erorilor;
+\item continuarea execuției programului atunci când acest lucru este posibil.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Excepțiile apar la rularea programului, nu la compilare. 
+
+\textbf{Obs. 2.} Dacă o excepție nu este tratată, execuția programului poate fi întreuptă. 
+
+\textbf{Obs. 3.} Excepțiile sunt utilizate pentru gestionarea situațiilor excepțional, nu pentru logica normală a programului. 
+
+
+\section{Blocul try-catch-throw}
+
+Excepțiile sunt gestionate în C++ folosind blocurile:
+
+\begin{verbatim}
+try
+catch
+throw
+\end{verbatim}
+
+Acest mecanism permite detectarea și tratarea erorilor care apar în timpul execuției programului.
+
+\subsection{Structura unui bloc try-catch}
+
+Forma generală este:
+
+\begin{verbatim}
+tr {
+
+    // cod monitorizat
+
+}
+catch(...) {
+
+    // tratarea excepției
+
+}
+\end{verbatim}
+
+Blocul
+
+\begin{verbatim}
+try
+\end{verbatim}
+
+conține instrucțiunile care pot genera excepții.
+
+Blocul
+
+\begin{verbatim}
+catch
+\end{verbatim}
+
+conține codul care tratează excepția.
+
+\subsection{Execuția unui bloc try-catch}
+
+Ordinea de execuție este:
+
+\begin{enumerate}
+\item Se execută instrucțiunile din blocul \texttt{try}.
+\item Dacă nu apare nicio excepție, blocurile \texttt{catch} sunt ignorate.
+\item Dacă apare un \texttt{throw}, execuția blocului \texttt{try} se oprește imediat.
+\item Se caută un bloc \texttt{catch} compatibil cu tipul excepției.
+\item Dacă excepția este prinsă, se execută codul din acel \texttt{catch}.
+\item După terminarea blocului \texttt{catch}, execuția programului continuă după blocul \texttt{try-catch}.
+\end{enumerate}
+
+
+\subsection{Exemplu}
+
+\begin{verbatim}
+try {
+
+    throw 10;
+
+}
+catch(int x) {
+
+    st::cout
+        << x;
+}
+\end{verbatim}
+
+În acest caz este aruncat un obiect de tip
+
+\begin{verbatim}
+int
+\end{verbatim}
+
+iar blocul
+
+\begin{verbatim}
+catch(int)
+\end{verbatim}
+
+îl tratează.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Execuția unui bloc \texttt{try} se oprește imediat după întâlnirea unei instrucțiuni \texttt{throw}. 
+
+\textbf{Obs. 2.} Blocul \texttt{catch} trebuie să primească exact tipul excepției arucate. 
+
+\textbf{Obs. 3.} Dacă nu există niciun bloc \texttt{catch} compatibil, programul se orește cu eroare. 
+
+\textbf{Obs. 4.} După tratarea excepției, execuția continuă după blocul \texttt{try-ctch}. 
+
+
+
+
+
+\section{Tipuri de excepții}
+
+În C++, pot fi aruncate diferite tipuri de excepții folosind instrucțiunea
+
+\begin{verbatim}
+throw
+\end{verbatim}
+
+Important este ca tipul excepției aruncate să fie compatibil cu tipul excepției capturate în blocul
+
+\begin{verbatim}
+catch
+\end{verbatim}
+
+\subsection{Tipuri primitive}
+
+Pot fi aruncate tipuri de date obișnuite.
+
+Exemple:
+
+\begin{itemize}
+\item int
+\item double
+\item char
+\item const char*
+\item std::string
+\end{itemize}
+
+Exemplu:
+
+\begin{verbatim}
+try {
+
+    throw 10;
+
+}
+catch(int x) {
+
+    std::cout << x;
+}
+\end{verbatim}
+
+În acest caz este aruncată o valoare de tip
+
+\begin{verbatim}
+int
+\end{verbatim}
+
+și este capturată de blocul
+
+\begin{verbatim}
+catch(int)
+\end{verbatim}
+
+\subsection{Clase derivate din exception}
+
+În practică sunt utilizate frecvent obiecte care derivă din clasa standard
+
+\begin{verbatim}
+exception
+\end{verbatim}
+
+Aceste obiecte oferă informații suplimentare despre eroarea produsă.
+
+Exemplu:
+
+\begin{verbatim}
+throw std::runtime_error(
+    "Eroare"
+);
+\end{verbatim}
+
+\subsection{runtime\_error}
+
+Una dintre cele mai utilizate clase pentru excepții este
+
+\begin{verbatim}
+runtime_error
+\end{verbatim}
+
+Exemplu:
+
+\begin{verbatim}
+try {
+
+    throw std::runtime_error(
+        "Fisier inexistent"
+    );
+
+}
+catch(
+    const std::runtime_error& e
+) {
+
+    std::cout
+        << e.what();
+}
+\end{verbatim}
+
+Metoda
+
+\begin{verbatim}
+what()
+\end{verbatim}
+
+returnează mesajul asociat excepției.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Putem arunca aproape orice tip de date.
+
+\textbf{Obs. 2.} Tipul excepției aruncate trebuie să fie compatibil cu tipul din blocul catch.
+
+\textbf{Obs. 3.} În practică sunt preferate clasele derivate din exception.
+
+\textbf{Obs. 4.} Clasele de tip exception permit transmiterea unor informații suplimentare despre eroare.
+
+\textbf{Obs. 5.} Dacă nu există un catch potrivit pentru tipul excepției, programul se oprește.
+
+
+\section{Propagarea excepțiilor}
+
+O caracteristică importantă a excepțiilor este faptul că acestea se pot propaga de la o funcție la alta.
+
+Dacă o funcție aruncă o excepție și nu o tratează, excepția este transmisă funcției care a apelat-o.
+
+\subsection{Propagarea între funcții}
+
+Considerăm următorul exemplu:
+
+\begin{verbatim}
+void f() {
+
+    throw 10;
+}
+
+void g() {
+
+    f();
+}
+
+int main() {
+
+    try {
+
+        g();
+    }
+    catch(int x) {
+
+        std::cout
+            << x;
+    }
+}
+\end{verbatim}
+
+Fluxul execuției este:
+
+\begin{enumerate}
+\item \texttt{main()} apelează \texttt{g()}.
+\item \texttt{g()} apelează \texttt{f()}.
+\item \texttt{f()} aruncă excepția.
+\item \texttt{f()} nu tratează excepția.
+\item \texttt{g()} nu tratează excepția.
+\item Excepția ajunge în \texttt{main()}.
+\item Blocul \texttt{catch} o tratează.
+\end{enumerate}
+
+\subsection{Excepții netratate}
+
+Dacă nicio funcție din lanțul de apeluri nu tratează excepția, programul se oprește.
+
+Exemplu:
+
+\begin{verbatim}
+void f() {
+
+    throw 10;
+}
+
+int main() {
+
+    f();
+}
+\end{verbatim}
+
+În acest caz nu există niciun bloc
+
+\begin{verbatim}
+catch
+\end{verbatim}
+
+care să trateze excepția.
+
+Programul se va termina cu eroare.
+
+\subsection{Avantajul propagării}
+
+Propagarea permite separarea logicii aplicației de tratarea erorilor.
+
+O funcție poate semnala existența unei probleme fără a decide cum trebuie gestionată.
+
+Decizia poate fi luată de funcția care a inițiat operația.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Excepțiile se propagă automat către funcția apelantă.
+
+\textbf{Obs. 2.} Propagarea continuă până la întâlnirea unui bloc \texttt{catch} compatibil.
+
+\textbf{Obs. 3.} Nu este obligatoriu ca excepția să fie tratată în funcția care a aruncat-o.
+
+\textbf{Obs. 4.} Dacă excepția ajunge până în \texttt{main()} și nu este prinsă, programul se oprește.
+
+\textbf{Obs. 5.} În practică, funcțiile de nivel inferior aruncă excepțiile, iar funcțiile de nivel superior decid modul în care acestea sunt tratate.
+
+
+
+
+
+\section{Recapitulare}
+
+\subsection{Excepții}
+
+Excepțiile reprezintă erori care apar în timpul execuției programului.
+
+\textbf{Obs. 1.} Excepțiile apar la rulare, nu la compilare.
+
+\textbf{Obs. 2.} Dacă o excepție nu este tratată, programul se poate opri.
+
+\subsection{try-catch-throw}
+
+Structura generală:
+
+\begin{verbatim}
+try {
+
+}
+catch(...) {
+
+}
+\end{verbatim}
+
+\textbf{Obs. 1.} Codul din \texttt{try} se execută primul.
+
+\textbf{Obs. 2.} Instrucțiunea \texttt{throw} oprește imediat execuția blocului \texttt{try}.
+
+\textbf{Obs. 3.} Se caută un bloc \texttt{catch} compatibil cu tipul excepției.
+
+\textbf{Obs. 4.} După executarea lui \texttt{catch}, programul continuă după blocul \texttt{try-catch}.
+
+\subsection{Tipuri de excepții}
+
+Pot fi aruncate:
+
+\begin{itemize}
+\item tipuri primitive (\texttt{int}, \texttt{double}, \texttt{char*}, \texttt{string});
+\item obiecte derivate din \texttt{exception}.
+\end{itemize}
+
+Exemplu:
+
+\begin{verbatim}
+throw 10;
+
+throw std::runtime_error(
+    "Eroare"
+);
+\end{verbatim}
+
+\textbf{Obs.} În practică sunt preferate clasele derivate din \texttt{exception}.
+
+\subsection{runtime\_error}
+
+Este una dintre cele mai folosite clase de excepții din biblioteca standard.
+
+Exemplu:
+
+\begin{verbatim}
+throw std::runtime_error(
+    "Fisier inexistent"
+);
+\end{verbatim}
+
+Mesajul poate fi accesat prin:
+
+\begin{verbatim}
+e.what()
+\end{verbatim}
+
+\subsection{Propagarea excepțiilor}
+
+Dacă o funcție nu tratează excepția, aceasta este transmisă funcției apelante.
+
+\begin{verbatim}
+main()
+  |
+  v
+ g()
+  |
+  v
+ f()
+\end{verbatim}
+
+\textbf{Obs. 1.} Excepțiile se propagă automat către funcția apelantă.
+
+\textbf{Obs. 2.} Propagarea continuă până la întâlnirea unui bloc \texttt{catch} compatibil.
+
+\textbf{Obs. 3.} Dacă excepția ajunge până în \texttt{main()} și nu este prinsă, programul se oprește.
+
+\subsection{Idei de reținut}
+
+\begin{enumerate}
+\item Excepțiile apar la rulare.
+\item throw aruncă o excepție.
+\item catch tratează excepția.
+\item Tipul excepției trebuie să fie compatibil cu tipul din catch.
+\item Pot fi aruncate atât tipuri primitive, cât și obiecte.
+\item runtime\_error este una dintre cele mai utilizate clase de excepții.
+\item Excepțiile se propagă între funcții.
+\item O excepție netratată oprește execuția programului.
+\end{enumerate}
+
+\section{Potrivirea tipurilor și moștenirea excepțiilor}
+
+În cazul claselor de excepții apare o situație specială atunci când există relații de moștenire între tipurile capturate.
+
+\subsection{Excepție derivată și catch pentru baza}
+
+Considerăm următoarele clase:
+
+\begin{verbatim}
+class MyException {
+};
+
+class MyRuntimeException
+    : public MyException {
+};
+\end{verbatim}
+
+Exemplu:
+
+\begin{verbatim}
+try {
+
+    throw MyRuntimeException();
+
+}
+catch(const MyException&) {
+
+    std::cout
+        << "Baza\n";
+}
+\end{verbatim}
+
+Programul afișează:
+
+\begin{verbatim}
+Baza
+\end{verbatim}
+
+Deoarece obiectul derivat poate fi convertit implicit către clasa de bază.
+
+\subsection{Ordinea blocurilor catch}
+
+Considerăm:
+
+\begin{verbatim}
+try {
+
+    throw MyRuntimeException();
+
+}
+catch(const MyException&) {
+
+    std::cout << "Baza\n";
+}
+catch(
+    const MyRuntimeException&
+) {
+
+    std::cout
+        << "Derivata\n";
+}
+\end{verbatim}
+
+Al doilea catch nu va fi executat niciodată.
+
+Excepția este prinsă deja de primul catch.
+
+\textbf{Regulă importantă}
+
+Blocurile catch trebuie scrise de la cel mai specific tip către cel mai general tip.
+
+Corect:
+
+\begin{verbatim}
+try {
+
+    throw MyRuntimeException();
+
+}
+catch(
+    const MyRuntimeException&
+) {
+
+    std::cout
+        << "Derivata\n";
+}
+catch(const MyException&) {
+
+    std::cout
+        << "Baza\n";
+}
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+Derivata
+\end{verbatim}
+
+\subsection{Conversii implicite și catch-uri}
+
+Considerăm:
+
+\begin{verbatim}
+try {
+
+    throw 10;
+
+}
+catch(double x) {
+
+    std::cout << x;
+}
+\end{verbatim}
+
+Acest catch NU va prinde excepția.
+
+Tipurile excepțiilor trebuie să se potrivească exact.
+
+Rezultat:
+
+\begin{verbatim}
+Programul se oprește.
+\end{verbatim}
+
+\subsection{Exemplu capcană}
+
+\begin{verbatim}
+try {
+
+    throw 10;
+
+}
+catch(double x) {
+
+    std::cout
+        << "double\n";
+}
+catch(int x) {
+
+    std::cout << "int\n";
+}
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+int
+\end{verbatim}
+
+Deși o conversie implicită
+
+\begin{verbatim}
+int -> double
+\end{verbatim}
+
+există în mod normal în C++, aceasta nu este utilizată pentru selectarea catch-ului.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Catch-urile sunt verificate în ordinea în care apar.
+
+\textbf{Obs. 2.} Clasele derivate trebuie tratate înaintea claselor de bază.
+
+\textbf{Obs. 3.} Conversiile implicite utilizate în expresii nu sunt folosite pentru alegerea unui catch.
+
+\textbf{Obs. 4.} Tipul excepției trebuie să se potrivească exact sau prin relații de moștenire.
+
+\textbf{Obs. 5.} Catch-ul cel mai specific trebuie plasat primul.
+
+
+\section{Exerciții}
+
+\subsection{Ex. 1 - Identificarea excepțiilor}
+
+Indicați care dintre următoarele situații pot genera excepții:
+
+\begin{enumerate}
+\item Deschiderea unui fișier inexistent.
+\item Introducerea unei valori invalide de către utilizator.
+\item Conexiunea la baza de date eșuează.
+\item Lipsa unui punct și virgulă.
+\item Conversia unui șir într-un număr.
+\end{enumerate}
+
+\subsection{Ex. 2 - try-catch}
+
+Determinați afișarea:
+
+\begin{verbatim}
+try {
+
+    std::cout << "A";
+
+    throw 10;
+
+    std::cout << "B";
+}
+catch(int x) {
+
+    std::cout << "C";
+}
+
+std::cout << "D";
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\subsection{Ex. 3 - Tipul excepției}
+
+Completați blocul catch corespunzător:
+
+\begin{verbatim}
+try {
+
+    throw 3.14;
+
+}
+catch(...........) {
+
+}
+\end{verbatim}
+
+\textbf{Obs.} Tipurile primitive sunt de obicei capturate prin valoare, iar obiectele de tip exception sunt capturate prin referință constantă.
+
+\subsection{Ex. 4 - runtime\_error}
+
+Completați instrucțiunea de aruncare a unei excepții de tip runtime\_error:
+
+\begin{verbatim}
+throw .......................;
+\end{verbatim}
+
+\subsection{Ex. 5 - Propagarea excepțiilor}
+
+Determinați afișarea:
+
+\begin{verbatim}
+void f() {
+
+    throw 10;
+}
+
+int main() {
+
+    try {
+
+        f();
+    }
+    catch(int x) {
+
+        std::cout << x;
+    }
+}
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\subsection{Ex. 6 - Excepție netratată}
+
+Ce se întâmplă în următorul program?
+
+\begin{verbatim}
+void f() {
+
+    throw 10;
+}
+
+int main() {
+
+    f();
+}
+\end{verbatim}
+
+...........................................
+
+
+\newpage
+
+\subsection{Ex. 7 - Potrivirea tipurilor}
+
+Asociați fiecare excepție cu blocul catch corespunzător.
+
+\begin{multicols}{2}
+
+\textbf{Excepții}
+
+\begin{enumerate}
+\item throw std::runtime\_error("Fisier inexistent");
+\item throw 10;
+\item throw std::string("Salut");
+\item throw 'A';
+\item throw std::logic\_error("Index invalid");
+\item throw 3.14;
+\item throw "Eroare";
+\end{enumerate}
+
+\columnbreak
+
+\textbf{Blocuri catch}
+
+\begin{enumerate}
+\item[a)]
+\begin{verbatim}
+catch(int x)
+\end{verbatim}
+
+\item[b)]
+\begin{verbatim}
+catch(double x)
+\end{verbatim}
+
+\item[c)]
+\begin{verbatim}
+catch(char x)
+\end{verbatim}
+
+\item[d)]
+\begin{verbatim}
+catch(const char* x)
+\end{verbatim}
+
+\item[e)]
+\begin{verbatim}
+catch(std::string x)
+\end{verbatim}
+
+\item[f)]
+\begin{verbatim}
+catch(
+ const std::runtime_error& e
+)
+\end{verbatim}
+
+\item[g)]
+\begin{verbatim}
+catch(
+ const std::logic_error& e
+)
+\end{verbatim}
+
+\end{enumerate}
+
+\end{multicols}
+
+
+\subsection{Ex. 8 - Adevărat sau Fals}
+
+Indicați dacă afirmațiile sunt adevărate sau false.
+
+\begin{enumerate}
+\item Excepțiile apar la compilare.
+\item throw aruncă o excepție.
+\item catch tratează o excepție.
+\item O excepție poate fi propagată între funcții.
+\item runtime\_error este o clasă de excepție.
+\end{enumerate}
+
+\subsection{Ex. 9 - Completare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Codul care poate genera excepții se află în blocul ............ .
+\item Excepțiile sunt tratate în blocul ............ .
+\item O excepție este aruncată cu instrucțiunea ............ .
+\item Dacă nu există un catch compatibil, programul ............ .
+\end{enumerate}
+
+\subsection{Ex. 10 - Recapitulare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Excepțiile apar la ............ programului.
+\item Tipul excepției trebuie să fie compatibil cu tipul din ............ .
+\item runtime\_error derivă din clasa ............ .
+\item Excepțiile se pot ............ între funcții.
+\item O excepție netratată determină ............ programului.
+\end{enumerate}
+
+
+\subsection{Ex. 11 - Moștenire și conversii la excepții}
+
+Considerăm următoarele clase:
+
+\begin{verbatim}
+class DatabaseException {
+};
+
+class ConnectionException
+    : public DatabaseException {
+};
+\end{verbatim}
+
+Determinați afișarea pentru fiecare exemplu.
+
+\bigskip
+
+a)
+
+\begin{verbatim}
+try {
+
+    throw ConnectionException();
+
+}
+catch(
+    const ConnectionException& e
+) {
+
+    std::cout
+        << "Conexiune\n";
+}
+catch(
+    const DatabaseException& e
+) {
+
+    std::cout
+        << "Baza\n";
+}
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\bigskip
+
+b)
+
+\begin{verbatim}
+try {
+
+    throw ConnectionException();
+
+}
+catch(
+    const DatabaseException& e
+) {
+
+    std::cout
+        << "Baza\n";
+}
+catch(
+    const ConnectionException& e
+) {
+
+    std::cout
+        << "Conexiune\n";
+}
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\bigskip
+
+c)
+
+\begin{verbatim}
+try {
+
+    throw 5;
+
+}
+catch(float x) {
+
+    std::cout
+        << "float\n";
+}
+catch(int x) {
+
+    std::cout
+        << "int\n";
+}
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\bigskip
+
+d)
+
+\begin{verbatim}
+try {
+
+    throw 'A';
+
+}
+catch(int x) {
+
+    std::cout
+        << "int\n";
+}
+catch(char x) {
+
+    std::cout
+        << "char\n";
+}
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\bigskip
+
+\textbf{Observație.}
+
+Catch-urile sunt verificate în ordinea în care apar.
+
+Clasele derivate trebuie plasate înaintea claselor de bază.
+
+Conversiile implicite obișnuite (de exemplu int → float sau char → int) nu sunt utilizate pentru alegerea unui bloc catch.
+
+
+
+
+\newpage
+
+\subsection{Răspunsuri}
+
+\begin{enumerate}
+
+\item 1, 2, 3 și 5.
+
+\item ACD.
+
+\item
+
+\begin{verbatim}
+try {
+
+    throw 3.14;
+
+}
+catch(double x) {
+
+}
+\end{verbatim}
+
+\item
+
+\begin{verbatim}
+throw std::runtime_error(
+    "Eroare"
+);
+\end{verbatim}
+
+\item 10.
+
+\item Programul se oprește deoarece excepția nu este tratată.
+
+\item
+
+\(1 \rightarrow f\)
+
+\(2 \rightarrow a\)
+
+\(3 \rightarrow e\)
+
+\(4 \rightarrow c\)
+
+\(5 \rightarrow g\)
+
+\(6 \rightarrow b\)
+
+\(7 \rightarrow d\)
+
+\item Fals, Adevărat, Adevărat, Adevărat, Adevărat.
+
+\item try, catch, throw, se oprește.
+
+\item rularea, catch, exception, propaga, oprirea.
+
+\item
+
+a) Conexiune
+
+b) Baza
+
+c) int
+
+d) char
+
+\end{enumerate}
+
+
+\end{document}

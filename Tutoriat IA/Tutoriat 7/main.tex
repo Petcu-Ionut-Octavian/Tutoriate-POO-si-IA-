@@ -1,0 +1,1340 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{multicol}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 7\\Regresie}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Învățarea supervizată}
+
+Învățarea supervizată reprezintă una dintre cele mai importante paradigme din Machine Learning.
+
+Scopul este învățarea unei funcții care asociază fiecărui exemplu de intrare o etichetă corectă.
+
+\subsection{Regresie vs Clasificare}
+
+În funcție de tipul etichetei care trebuie prezsă, distingem două categorii principale.
+
+\textbf{Regresie}
+
+Eticheta este o valoare continuă.
+
+Exemple:
+
+\begin{itemize}
+\item prețul unei case;
+\item temperatura de mâine;
+\item salariul unei persoane.
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+Suprafață \(\rightarrow\) Preț
+\end{center}
+
+\textbf{Clasificare}
+
+Eticheta este o valoare discretă.
+
+Exemple:
+
+\begin{itemize}
+\item tipul unui fruct;
+\item spam / non-spam;
+\item bolnav / sănătos.
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+Culoare + Greutate \(\rightarrow\) Tipul fructului
+\end{center}
+
+\subsection{Date etichetate}
+
+Un exemplu de antrenare este format din:
+
+\begin{itemize}
+\item caracteristici (features);
+\item etichetă (label).
+\end{itemize}
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Suprafață & Preț \\
+\hline
+50 & 80000 \\
+70 & 110000 \\
+90 & 150000 \\
+\hline
+\end{tabular}
+\end{center}
+
+În acest caz:
+
+\begin{itemize}
+\item suprafața reprezintă caracteristica;
+\item prețul reprezintă eticheta.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Învățarea supervizată necesită date etichetate. turn257search6
+
+\textbf{Obs. 4.} Modelul învățat încearcă să aproximeze relația dintre caracteristiciși etichetă. 
+
+
+\section{Regresia liniară}
+
+Regresia liniară este unul dintre cele mai simple și importante modele din Machine Learning.
+
+Scopul său este estimarea unei relații între una sau mai multe caracteristici și o variabilă numerică.
+
+\subsection{Problema regresiei}
+
+Considerăm exemple de forma:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Suprafață & Preț \\
+\hline
+50 & 80000 \\
+70 & 110000 \\
+90 & 150000 \\
+\hline
+\end{tabular}
+\end{center}
+
+Dorim să construim o funcție care, pentru o suprafață nouă, să estimeze prețul corespunzător.
+
+\subsection{Modelul liniar}
+
+Modelul liniar are forma:
+
+\(y = wx + b\)
+
+unde:
+
+\begin{itemize}
+\item \(x\) reprezintă intrarea;
+\item \(y\) reprezintă predicția;
+\item \(w\) reprezintă panta dreptei;
+\item \(b\) reprezintă termenul liber.
+\end{itemize}
+
+\subsection{Regresia liniară simplă}
+
+În cazul unei singure caracteristici folosim modelul:
+
+\(f(x)=wx+b\)
+
+Exemplu:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Ore studiate & Nota \\
+\hline
+2 & 5 \\
+4 & 7 \\
+6 & 9 \\
+\hline
+\end{tabular}
+\end{center}
+
+Regresia liniară încearcă să găsească valorile lui \(w\) și \(b\) astfel încât predicțiile să fie cât mai apropiate de datele observate.
+
+\subsection{Interpretarea parametrilor}
+
+Panta \(w\):
+
+\begin{itemize}
+\item arată cât se modifică ieșirea atunci când intrarea crește cu o unitate.
+\end{itemize}
+
+Termenul liber \(b\):
+
+\begin{itemize}
+\item reprezintă valoarea estimată atunci când \(x=0\).
+\end{itemize}
+
+Exemplu:
+
+\(y=2x+3\)
+
+Atunci:
+
+\begin{itemize}
+\item \(w=2\);
+\item \(b=3\).
+\end{itemize}
+
+Dacă \(x\) crește cu 1, valoarea lui \(y\) crește cu 2.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Regresia liniară este utilizată pentru predicția valorilor numerice.
+
+\textbf{Obs. 2.} Modelul încearcă să aproximeze datele printr-o dreaptă.
+
+\textbf{Obs. 3.} Parametrii modelului sunt \(w\) și \(b\).
+
+\textbf{Obs. 4.} Nu toate seturile de date pot fi modelate perfect printr-o funcție liniară.
+
+
+\section{Metoda celor mai mici pătrate}
+
+Regresia liniară încearcă să găsească valorile parametrilor \(w\) și \(b\) astfel încât predicțiile modelului să fie cât mai apropiate de valorile reale.
+
+\subsection{Funcția de cost}
+
+Pentru fiecare exemplu există o diferență între:
+
+\begin{itemize}
+\item valoarea reală;
+\item valoarea prezisă de model.
+\end{itemize}
+
+Această diferență poartă numele de eroare.
+
+Pentru un exemplu:
+
+\(e_i = y_i - \hat{y_i}\)
+
+unde:
+
+\begin{itemize}
+\item \(y_i\) este valoarea reală;
+\item \(\hat{y_i}\) este valoarea prezisă.
+\end{itemize}
+
+\subsection{Eroarea pătratică}
+
+Pentru a evita anularea erorilor pozitive cu cele negative folosim pătratul erorii.
+
+\(e_i^2=(y_i-\hat{y_i})^2\)
+
+\subsection{Funcția cost}
+
+Cea mai utilizată funcție cost pentru regresia liniară este:
+
+\(J(w,b)=\sum (y_i-\hat{y_i})^2\)
+
+Aceasta poartă numele de Sum of Squared Errors (SSE).
+
+Scopul antrenării este minimizarea funcției cost.
+
+\subsection{Exemplu}
+
+Considerăm datele:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+x & y \\
+\hline
+1 & 3 \\
+2 & 5 \\
+3 & 7 \\
+\hline
+\end{tabular}
+\end{center}
+
+și modelul:
+
+\(f(x)=2x+1\)
+
+Predicții:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+x & y real & y prezis \\
+\hline
+1 & 3 & 3 \\
+2 & 5 & 5 \\
+3 & 7 & 7 \\
+\hline
+\end{tabular}
+\end{center}
+
+Funcția cost este:
+
+\(J=0\)
+
+deoarece modelul potrivește perfect datele.
+
+\subsection{Minimizarea funcției cost}
+
+Scopul regresiei liniare este găsirea parametrilor:
+
+\(w\)
+
+și
+
+\(b\)
+
+care produc cea mai mică valoare a funcției cost.
+
+Cu cât funcția cost este mai mică, cu atât modelul se potrivește mai bine datelor.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Funcția cost măsoară calitatea modelului.
+
+\textbf{Obs. 2.} O valoare mai mică a funcției cost înseamnă predicții mai bune.
+
+\textbf{Obs. 3.} Metoda celor mai mici pătrate încearcă să minimizeze suma erorilor pătratice.
+
+\textbf{Obs. 4.} Pătratul erorii penalizează mai puternic greșelile mari.
+
+
+\section{Regresia liniară multiplă}
+
+În multe probleme reale, predicția nu depinde de o singură caracteristică, ci de mai multe.
+
+În acest caz utilizăm regresia liniară multiplă.
+
+\subsection{Caracteristici multiple}
+
+Exemplu:
+
+Dorim să estimăm prețul unei locuințe folosind:
+
+\begin{itemize}
+\item suprafața;
+\item numărul de camere;
+\item vechimea clădirii.
+\end{itemize}
+
+În acest caz fiecare exemplu este descris prin mai multe caracteristici.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Suprafață & Camere & Vechime & Preț \\
+\hline
+50 & 2 & 10 & 80000 \\
+70 & 3 & 5 & 120000 \\
+90 & 4 & 2 & 170000 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Modelul matematic}
+
+Modelul devine:
+
+\(y=w_1x_1+w_2x_2+\dots+w_nx_n+b\)
+
+unde:
+
+\begin{itemize}
+\item \(x_1,\dots,x_n\) reprezintă caracteristicile;
+\item \(w_1,\dots,w_n\) reprezintă ponderile;
+\item \(b\) reprezintă termenul liber.
+\end{itemize}
+
+\subsection{Notație matricială}
+
+Putem scrie modelul într-o formă compactă:
+
+\(y=\mathbf{w}^T\mathbf{x}+b\)
+
+unde:
+
+\begin{itemize}
+\item \(\mathbf{x}\) este vectorul caracteristicilor;
+\item \(\mathbf{w}\) este vectorul parametrilor.
+\end{itemize}
+
+Această notație este utilizată frecvent în Machine Learning.
+
+\subsection{Forma închisă}
+
+Pentru regresia liniară există o soluție exactă numită forma închisă.
+
+Parametrii optimi pot fi calculați prin:
+
+\(w=(X^TX)^{-1}X^Ty\)
+
+În practică nu este necesară memorarea formulei, însă este important de știut că există o soluție analitică pentru problema regresiei liniare.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Regresia liniară multiplă utilizează mai multe caracteristici simultan.
+
+\textbf{Obs. 2.} Fiecare caracteristică primește propria pondere.
+
+\textbf{Obs. 3.} Numărul parametrilor crește odată cu numărul caracteristicilor.
+
+\textbf{Obs. 4.} Regresia liniară simplă este un caz particular al regresiei liniare multiple.
+
+
+\section{Forma închisă a regresiei liniare}
+
+În secțiunea anterioară am definit funcția cost:
+
+\(J(w)=\sum_{i=1}^{n}(y_i-\hat{y_i})^2\)
+
+Scopul nostru este să găsim valoarea lui \(w\) care minimizează această funcție.
+
+\subsection{Cazul unei singure caracteristici}
+
+Considerăm modelul:
+
+\(\hat y = wx\)
+
+Funcția cost devine:
+
+\[
+J(w)=\sum_{i=1}^{n}(y_i-wx_i)^2
+\]
+
+Pentru a găsi minimul derivăm în raport cu \(w\):
+
+\[
+\frac{dJ}{dw}
+=
+\frac{d}{dw}
+\sum_{i=1}^{n}
+(y_i-wx_i)^2
+\]
+
+Obținem:
+
+\[
+\frac{dJ}{dw}
+=
+-2
+\sum_{i=1}^{n}
+x_i(y_i-wx_i)
+\]
+
+La minim derivata este egală cu zero:
+
+\[
+\sum_{i=1}^{n}
+x_i(y_i-wx_i)
+=
+0
+\]
+
+De aici:
+
+\[
+\sum_{i=1}^{n}
+x_i y_i
+=
+w
+\sum_{i=1}^{n}
+x_i^2
+\]
+
+și rezultă:
+
+\[
+w
+=
+\frac
+{
+\sum_{i=1}^{n}
+x_i y_i
+}
+{
+\sum_{i=1}^{n}
+x_i^2
+}
+\]
+
+Aceasta este soluția exactă pentru regresia liniară simplă fără termen liber.
+
+\subsection{Forma matricială}
+
+Pentru mai multe caracteristici, modelul poate fi scris:
+
+\[
+y=Xw
+\]
+
+unde:
+
+\begin{itemize}
+\item \(X\) este matricea caracteristicilor;
+\item \(w\) este vectorul parametrilor;
+\item \(y\) este vectorul etichetelor.
+\end{itemize}
+
+Funcția cost devine:
+
+\[
+J(w)
+=
+(y-Xw)^T(y-Xw)
+\]
+
+\subsection{Derivarea ecuațiilor normale}
+
+Pornim de la funcția cost:
+
+\[
+J(w)
+=
+(y-Xw)^T(y-Xw)
+\]
+
+Dezvoltăm produsul:
+
+\[
+J(w)
+=
+y^Ty
+-
+y^TXw
+-
+w^TX^Ty
++
+w^TX^TXw
+\]
+
+Observăm că
+
+\[
+y^TXw
+=
+w^TX^Ty
+\]
+
+deci obținem:
+
+\[
+J(w)
+=
+y^Ty
+-
+2w^TX^Ty
++
+w^TX^TXw
+\]
+
+Derivăm în raport cu \(w\):
+
+\[
+\nabla J(w)
+=
+-2X^Ty
++
+2X^TXw
+\]
+
+La minim gradientul trebuie să fie zero:
+
+\[
+-2X^Ty
++
+2X^TXw
+=
+0
+\]
+
+Împărțind prin 2:
+
+\[
+-X^Ty
++
+X^TXw
+=
+0
+\]
+
+Rezultă:
+
+\[
+X^TXw
+=
+X^Ty
+\]
+
+Aceste relații poartă numele de ecuații normale.
+
+Dacă matricea \(X^TX\) este inversabilă, înmulțim la stânga cu
+
+\[
+(X^TX)^{-1}
+\]
+
+și obținem:
+
+\[
+w
+=
+(X^TX)^{-1}X^Ty
+\]
+
+Aceasta este forma închisă a regresiei liniare.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Forma închisă oferă direct soluția optimă.
+
+\textbf{Obs. 2.} Nu este necesară utilizarea algoritmilor iterativi.
+
+\textbf{Obs. 3.} Formula se bazează pe ecuațiile normale.
+
+\textbf{Obs. 4.} Pentru seturi foarte mari de date se preferă adesea metode iterative deoarece inversarea matricelor poate fi costisitoare computațional.
+
+\section{Derivarea unei forme pătratice în calculul matricial}
+
+Formula de derivare $\frac{\partial (w^T A w)}{\partial w} = (A + A^T)w$ provine din calculul matricial (\textit{Matrix Calculus}) și reprezintă echivalentul regulii produsului aplicate pe componente, scris într-o formă vectorială compactă.
+
+\subsection{Demonstrația pas cu pas pe componente}
+
+\begin{enumerate}
+    \item \textbf{Scrierea ca sumă dublă} \\
+    Fie $w \in \mathbb{R}^n$ un vector coloană cu componentele $(w_1, w_2, \dots, w_n)$ și $A \in \mathbb{R}^{n \times n}$ o matrice pătratică cu elementele $a_{ij}$. Produsul scalar $w^T A w$ se poate scrie ca suma tuturor produselor posibile:
+    \begin{equation}
+        f(w) = w^T A w = \sum_{i=1}^{n} \sum_{j=1}^{n} a_{ij} w_i w_j
+    \end{equation}
+
+    \item \textbf{Derivarea în raport cu o singură componentă $w_k$} \\
+    Pentru a determina gradientul (vectorul derivatelor parțiale), derivăm funcția $f(w)$ în raport cu o variabilă oarecare $w_k$. Din întreaga sumă dublă, supraviețuiesc doar termenii care îl conțin pe $w_k$:
+    \begin{itemize}
+        \item termenii de pe rândul $k$, unde $i = k$: $\sum_{j=1}^{n} a_{kj} w_k w_j$
+        \item termenii de pe coloana $k$, unde $j = k$: $\sum_{i=1}^{n} a_{ik} w_i w_k$
+    \end{itemize}
+    \textit{Notă:} Termenul diagonal $a_{kk} w_k^2$ apare o dată în prima sumă și o dată în a doua, rezultând la derivare în $2 a_{kk} w_k$, conform regulii clasice.
+
+    Derivând parțial în raport cu $w_k$, obținem:
+    \begin{equation}
+        \frac{\partial f}{\partial w_k} = \sum_{j=1}^{n} a_{kj} w_j + \sum_{i=1}^{n} a_{ik} w_i
+    \end{equation}
+
+    \item \textbf{Reîmpachetarea în formă matricială}
+    \begin{itemize}
+        \item Prima sumă ($\sum_{j=1}^{n} a_{kj} w_j$) reprezintă exact \textbf{rândul $k$ din produsul $Aw$}.
+        \item A doua sumă ($\sum_{i=1}^{n} a_{ik} w_i$) înmulțește elementele de pe coloana $k$ a matricei $A$ cu componentele lui $w$, ceea ce corespunde exact \textbf{rândului $k$ din produsul $A^T w$}.
+    \end{itemize}
+
+    Reunind toate componentele pentru $k = 1, \dots, n$ într-un singur vector coloană, obținem identitatea generală:
+    \begin{equation}
+        \frac{\partial (w^T A w)}{\partial w} = Aw + A^T w = (A + A^T)w
+    \end{equation}
+\end{enumerate}
+
+\subsection{Aplicare pentru cazul particular $A = X^T X$}
+
+În problema regresiei liniare prin metoda celor mai mici pătrate, matricea din mijloc este $A = X^T X$. Verificăm simetria acesteia folosind proprietatea $(BC)^T = C^T B^T$:
+\begin{equation}
+    A^T = (X^T X)^T = X^T (X^T)^T = X^T X = A
+\end{equation}
+
+Deoarece $A$ este o matrice simetrică ($A^T = A$), formula generală se simplifică la:
+\begin{equation}
+    \frac{\partial (w^T X^T X w)}{\partial w} = (A + A)w = 2Aw = 2 X^T X w
+\end{equation}
+
+
+\section{Regresia polinomială}
+
+În multe situații, relația dintre caracteristici și etichetă nu este liniară.
+
+În aceste cazuri, o dreaptă nu poate aproxima suficient de bine datele observate.
+
+O soluție este utilizarea regresiei polinomiale.
+
+\subsection{Motivație}
+
+Considerăm următoarele date:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+x & y \\
+\hline
+1 & 1 \\
+2 & 4 \\
+3 & 9 \\
+4 & 16 \\
+\hline
+\end{tabular}
+\end{center}
+
+Observăm că relația dintre \(x\) și \(y\) nu este liniară.
+
+Un model de forma:
+
+\(y=wx+b\)
+
+nu poate descrie perfect aceste date.
+
+\subsection{Caracteristici polinomiale}
+
+Ideea principală este adăugarea unor caracteristici noi.
+
+Exemplu:
+
+În loc de:
+
+\(x\)
+
+folosim:
+
+\(x,\ x^2\)
+
+Modelul devine:
+
+\(y=w_1x+w_2x^2+b\)
+
+Pentru grade mai mari:
+
+\(y=w_1x+w_2x^2+w_3x^3+\dots+b\)
+
+\subsection{Exemplu}
+
+Presupunem că avem:
+
+\(x=3\)
+
+Caracteristicile polinomiale de grad 3 sunt:
+
+\begin{itemize}
+\item \(x=3\)
+\item \(x^2=9\)
+\item \(x^3=27\)
+\end{itemize}
+
+Modelul va utiliza toate aceste valori pentru realizarea predicției.
+
+\subsection{Avantaje}
+
+\begin{itemize}
+\item poate modela relații neliniare;
+\item este simplu de implementat;
+\item utilizează aceleași metode de antrenare ca regresia liniară.
+\end{itemize}
+
+\subsection{Dezavantaje}
+
+\begin{itemize}
+\item un grad prea mare poate conduce la overfitting;
+\item numărul parametrilor crește rapid;
+\item modelul poate deveni instabil.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Regresia polinomială rămâne liniară în parametri.
+
+\textbf{Obs. 2.} Singura diferență este introducerea caracteristicilor polinomiale.
+
+\textbf{Obs. 3.} Un polinom de grad mare poate memora datele de antrenare.
+
+\textbf{Obs. 4.} Regresia polinomială este un exemplu clasic utilizat pentru ilustrarea fenomenului de overfitting.
+
+
+
+\section{Supraînvățarea (Overfitting)}
+
+În practică, un model nu trebuie doar să învețe datele de antrenare, ci și să generalizeze pe date nevăzute.
+
+Uneori, modelul ajunge să memoreze prea bine datele de antrenare, ceea ce conduce la fenomenul de overfitting.
+
+\subsection{Intuiție}
+
+Considerăm că avem câteva puncte experimentale.
+
+Putem aproxima datele folosind:
+
+\begin{itemize}
+\item o dreaptă;
+\item un polinom de grad mic;
+\item un polinom de grad foarte mare.
+\end{itemize}
+
+Pe măsură ce creștem gradul polinomului, modelul poate trece prin aproape toate punctele.
+
+La prima vedere acest lucru pare avantajos.
+
+În realitate, modelul începe să memoreze zgomotul din date.
+
+\subsection{Exemple}
+
+Model simplu:
+
+\begin{itemize}
+\item eroare mai mare pe datele de antrenare;
+\item generalizare bună.
+\end{itemize}
+
+Model foarte complex:
+
+\begin{itemize}
+\item eroare foarte mică pe datele de antrenare;
+\item generalizare slabă.
+\end{itemize}
+
+Acesta este fenomenul de overfitting.
+
+\subsection{Cauze}
+
+Overfitting apare frecvent atunci când:
+
+\begin{itemize}
+\item modelul este prea complex;
+\item există prea puține date;
+\item există zgomot în date;
+\item gradul polinomului este foarte mare.
+\end{itemize}
+
+\subsection{Cum îl recunoaștem?}
+
+Observăm simultan:
+
+\begin{itemize}
+\item eroare foarte mică pe Train Set;
+\item eroare mare pe Test Set.
+\end{itemize}
+
+Acesta este principalul simptom al overfitting-ului.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Overfitting înseamnă memorarea excesivă a datelor de antrenare.
+
+\textbf{Obs. 2.} Un model cu overfitting pare foarte bun pe Train Set.
+
+\textbf{Obs. 3.} Performanța reală trebuie evaluată pe Validation Set sau Test Set.
+
+\textbf{Obs. 4.} Regresia polinomială de grad mare este un exemplu clasic de model predispus la overfitting.
+
+\section{Regularizarea}
+
+În secțiunea anterioară am observat că modelele foarte complexe pot conduce la overfitting.
+
+O metodă importantă pentru reducerea acestui fenomen este regularizarea.
+
+\subsection{Motivație}
+
+Considerăm două modele:
+
+\begin{itemize}
+\item un model simplu;
+\item un model foarte complex.
+\end{itemize}
+
+Modelul complex poate obține o eroare foarte mică pe datele de antrenare, dar poate avea performanțe slabe pe date noi.
+
+Regularizarea încearcă să împiedice apariția acestui comportament.
+
+\subsection{Ideea principală}
+
+Pe lângă eroarea de predicție, penalizăm și valorile foarte mari ale parametrilor modelului.
+
+Astfel, modelul este încurajat să găsească soluții mai simple.
+
+\subsection{Funcția cost regularizată}
+
+Funcția cost devine:
+
+\[
+J(w)
+=
+\sum (y_i-\hat y_i)^2
++
+\lambda \sum w_i^2
+\]
+
+unde:
+
+\begin{itemize}
+\item prima parte măsoară eroarea de predicție;
+\item a doua parte reprezintă termenul de regularizare;
+\item \(\lambda\) controlează intensitatea regularizării.
+\end{itemize}
+
+\subsection{Rolul lui \(\lambda\)}
+
+Dacă:
+
+\[
+\lambda = 0
+\]
+
+nu există regularizare.
+
+Dacă:
+
+\[
+\lambda
+\]
+
+este foarte mare, modelul va fi forțat să utilizeze parametri mici.
+
+\textbf{Observație.}
+
+Alegerea unei valori prea mari pentru \(\lambda\) poate conduce la underfitting.
+
+\subsection{Efectul regularizării}
+
+Regularizarea:
+
+\begin{itemize}
+\item reduce overfitting-ul;
+\item produce modele mai simple;
+\item îmbunătățește capacitatea de generalizare;
+\item reduce sensibilitatea la zgomot.
+\end{itemize}
+
+\subsection{Exemplu intuitiv}
+
+Considerăm două modele polinomiale:
+
+\begin{itemize}
+\item polinom de grad mare fără regularizare;
+\item polinom de grad mare cu regularizare.
+\end{itemize}
+
+Modelul regularizat tinde să producă o curbă mai netedă și mai apropiată de tendința generală a datelor.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Regularizarea este utilizată pentru combaterea overfitting-ului.
+
+\textbf{Obs. 2.} Parametrul \(\lambda\) controlează forța regularizării.
+
+\textbf{Obs. 3.} Un \(\lambda\) prea mic are efect redus.
+
+\textbf{Obs. 4.} Un \(\lambda\) prea mare poate conduce la underfitting.
+
+\textbf{Obs. 5.} Regularizarea reprezintă una dintre cele mai utilizate tehnici din Machine Learning.
+
+
+
+\section{Recapitulare}
+
+\subsection{Învățarea supervizată}
+
+\textbf{Regresie}
+
+\begin{itemize}
+\item produce valori continue;
+\item exemple: preț, salariu, temperatură.
+\end{itemize}
+
+\textbf{Clasificare}
+
+\begin{itemize}
+\item produce etichete discrete;
+\item exemple: spam/non-spam, bolnav/sănătos.
+\end{itemize}
+
+\subsection{Regresia liniară}
+
+Model:
+
+\(y=wx+b\)
+
+unde:
+
+\begin{itemize}
+\item \(w\) = panta;
+\item \(b\) = termenul liber.
+\end{itemize}
+
+\subsection{Metoda celor mai mici pătrate}
+
+Funcția cost:
+
+\[
+J(w)=\sum (y_i-\hat y_i)^2
+\]
+
+Scop:
+
+\begin{itemize}
+\item minimizarea erorii de predicție;
+\item determinarea parametrilor optimi.
+\end{itemize}
+
+\subsection{Regresia liniară multiplă}
+
+Model:
+
+\[
+y=w_1x_1+w_2x_2+\dots+w_nx_n+b
+\]
+
+Caracteristici:
+
+\begin{itemize}
+\item mai multe variabile de intrare;
+\item o pondere pentru fiecare caracteristică.
+\end{itemize}
+
+\subsection{Forma închisă}
+
+Ecuațiile normale:
+
+\[
+X^TXw=X^Ty
+\]
+
+Soluția:
+
+\[
+w=(X^TX)^{-1}X^Ty
+\]
+
+\subsection{Regresia polinomială}
+
+Model:
+
+\[
+y=w_1x+w_2x^2+\dots+b
+\]
+
+Idee:
+
+\begin{itemize}
+\item introducem caracteristici polinomiale;
+\item putem modela relații neliniare.
+\end{itemize}
+
+\subsection{Overfitting}
+
+Caracteristici:
+
+\begin{itemize}
+\item eroare foarte mică pe Train Set;
+\item eroare mare pe Test Set;
+\item model prea complex.
+\end{itemize}
+
+\subsection{Regularizare}
+
+Funcția cost regularizată:
+
+\[
+J(w)
+=
+\sum (y_i-\hat y_i)^2
++
+\lambda \sum w_i^2
+\]
+
+Rol:
+
+\begin{itemize}
+\item reduce overfitting-ul;
+\item produce modele mai simple;
+\item îmbunătățește generalizarea.
+\end{itemize}
+
+\subsection{Idei de reținut}
+
+\begin{enumerate}
+\item Regresia prezice valori numerice.
+\item Modelul liniar are forma \(y=wx+b\).
+\item Funcția cost măsoară calitatea modelului.
+\item Metoda celor mai mici pătrate minimizează suma erorilor pătratice.
+\item Regresia multiplă utilizează mai multe caracteristici.
+\item Regresia polinomială introduce caracteristici de forma \(x^2,x^3,\dots\).
+\item Overfitting-ul apare atunci când modelul memorează datele de antrenare.
+\item Regularizarea este una dintre principalele metode de combatere a overfitting-ului.
+\end{enumerate}
+
+
+\section{Exerciții}
+
+\subsection{Ex. 1 - Regresie sau clasificare?}
+
+Precizați dacă următoarele probleme sunt de regresie sau clasificare.
+
+\begin{enumerate}
+\item Estimarea prețului unei locuințe.
+\item Determinarea speciei unei flori.
+\item Estimarea temperaturii de mâine.
+\item Detectarea mesajelor spam.
+\item Estimarea consumului lunar de energie.
+\end{enumerate}
+
+\subsection{Ex. 2 - Alegerea modelului}
+
+Se consideră următoarele date:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Ore studiate & Nota \\
+\hline
+1 & 4 \\
+2 & 5 \\
+4 & 9 \\
+6 & 10 \\
+\hline
+\end{tabular}
+\end{center}
+
+Se propun următoarele modele:
+
+\(f_1(x)=x+3\)
+
+\(f_2(x)=2x+1\)
+
+Determinați pentru fiecare exemplu valorile estimate și precizați ce model pare să descrie mai bine datele.
+
+\subsection{Ex. 3 - Funcția cost}
+
+Considerăm următoarele valori:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+x & y real & y prezis \\
+\hline
+1 & 5 & 4 \\
+2 & 7 & 9 \\
+3 & 10 & 9 \\
+\hline
+\end{tabular}
+\end{center}
+
+Calculați:
+
+\(J=\sum (y_i-\hat y_i)^2\)
+
+\subsection{Ex. 4 - Funcția cost și derivata}
+
+Se consideră următorul set de date:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\(x_i\) & \(y_i\) \\
+\hline
+1 & 3 \\
+2 & 5 \\
+3 & 7 \\
+\hline
+\end{tabular}
+\end{center}
+
+și modelul:
+
+\[
+\hat y_i = w x_i
+\]
+
+a) Scrieți funcția cost
+
+\[
+J(w)
+=
+\sum_{i=1}^{3}
+(y_i-\hat y_i)^2
+\]
+
+înlocuind valorile lui \(x_i\) și \(y_i\).
+
+b) Dezvoltați expresia obținută.
+
+c) Calculați derivata
+
+\[
+\frac{dJ}{dw}
+\]
+
+d) Determinați valoarea lui \(w\) pentru care derivata este egală cu zero.
+
+...........................................
+
+
+\subsection{Ex. 5 - Regresie polinomială}
+
+Dorim să modelăm relația:
+
+\[
+y=x^2
+\]
+
+Fie valorile:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+x & y \\
+\hline
+1 & 1 \\
+2 & 4 \\
+3 & 9 \\
+4 & 16 \\
+\hline
+\end{tabular}
+\end{center}
+
+Fie tabelul caracteristicilor polinomiale:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+x & x² \\
+\hline
+1 & 1 \\
+2 & 4 \\
+3 & 9 \\
+4 & 16 \\
+\hline
+\end{tabular}
+\end{center}
+
+Explicați de ce un model de forma
+
+\(y=w_1x+b\)
+
+este mai puțin potrivit decât un model de forma
+
+\(y=w_1x+w_2x^2+b\).
+
+\subsection{Ex. 6 - Overfitting sau Underfitting?}
+
+Identificați situația corespunzătoare.
+
+\begin{enumerate}
+\item Eroare foarte mică pe Train Set și mare pe Test Set.
+\item Eroare mare pe Train Set și mare pe Test Set.
+\item Model foarte complex.
+\item Model foarte simplu.
+\end{enumerate}
+
+\subsection{Ex. 7 - Regularizare}
+
+Completați funcția cost regularizată:
+
+\(J(w)=\)
+
+..........................................................
+
+și explicați rolul parametrului:
+
+\(\lambda\)
+
+\subsection{Ex. 8 - Forma închisă}
+
+Completați ecuațiile normale:
+
+\(X^TXw=\) ............
+
+și forma închisă:
+
+\(w=\) ............
+
+\subsection{Ex. 9 - Adevărat sau Fals}
+
+\begin{enumerate}
+\item Regresia produce etichete discrete.
+\item Clasificarea produce etichete discrete.
+\item Overfitting-ul este asociat modelelor foarte complexe.
+\item Regularizarea reduce overfitting-ul.
+\item Regresia polinomială introduce caracteristici suplimentare.
+\end{enumerate}
+
+\subsection{Ex. 10 - Recapitulare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Regresia liniară utilizează modelul ............
+\item Parametrii modelului sunt ............ și ............
+\item Funcția cost utilizată este suma erorilor ............
+\item Regresia polinomială folosește caracteristici de forma ............
+\item Overfitting-ul apare atunci când modelul este prea ............
+\item Regularizarea adaugă un termen de ............
+\item Parametrul care controlează regularizarea este ............
+\end{enumerate}
+
+\subsection{Răspunsuri}
+
+\begin{enumerate}
+
+\item Regresie, Clasificare, Regresie, Clasificare, Regresie.
+
+\item \(f_1(x)=x+3\)
+
+\item 6
+
+\item
+
+a)
+
+\[
+J(w)
+=
+(3-w)^2
++
+(5-2w)^2
++
+(7-3w)^2
+\]
+
+b)
+
+\[
+J(w)
+=
+14w^2-68w+83
+\]
+
+c)
+
+\[
+\frac{dJ}{dw}
+=
+28w-68
+\]
+
+d)
+
+\[
+28w-68=0
+\]
+
+\[
+w=\frac{17}{7}
+\approx 2.43
+\]
+
+\item natura neliniara a datelor, liniaritatea modelului liniar, avantajul modelului polinomial.
+
+\item Overfitting, Underfitting, Overfitting, Underfitting.
+
+\item \(J(w)=\sum(y_i-\hat y_i)^2+\lambda\sum w_i^2\).
+\(\lambda\) controlează intensitatea regularizării.
+
+\item \(X^Ty\),
+\((X^TX)^{-1}X^Ty\).
+
+\item Fals, Adevărat, Adevărat, Adevărat, Adevărat.
+
+\item \(y=wx+b\), \(w\), \(b\), pătratice, \(x^2,x^3,\dots\), complex, regularizare, \(\lambda\).
+
+\end{enumerate}
+
+\end{document}
