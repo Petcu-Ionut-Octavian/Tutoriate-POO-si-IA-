@@ -550,11 +550,15 @@ void ex18_char_int() {
   EXEMPLUL 19 - DERIVATĂ PRINSĂ CA BAZĂ
 ========================================================*/
 
-class InputException {
+class InputException : public std::runtime_error{
+public:
+    explicit InputException(const char* str = "Eroare baza") : std::runtime_error(str){};
 };
 
 class InvalidEmailException
     : public InputException {
+public:
+    explicit InvalidEmailException(const char * str = "Eroare derivata"):InputException(str){};
 };
 
 void ex19_prinsa_ca_baza() {
@@ -568,7 +572,7 @@ void ex19_prinsa_ca_baza() {
     ) {
 
         std::cout
-            << "InputException\n";
+            << e.what();
     }
 }
 

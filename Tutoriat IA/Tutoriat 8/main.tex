@@ -1,0 +1,1446 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{multicol}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 10\\Perceptronul}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Introducere în Perceptron}
+
+Perceptronul este unul dintre cele mai simple modele de clasificare din Inteligența Artificială.
+
+Acesta este inspirat de funcționarea neuronului biologic și reprezintă un clasificator liniar.
+
+Scopul perceptronului este să învețe o funcție care asociază unui vector de intrare o etichetă, de regulă 0 sau 1.
+
+\subsection{Neuronul biologic}
+
+Neuronul biologic reprezintă o celulă specializată în transmiterea și procesarea semnalelor electrice.
+
+Principalele componente sunt:
+
+\begin{itemize}
+\item dendritele: primesc semnale de la alți neuroni;
+\item corpul celular (soma): integrează semnalele primite;
+\item axonul: transmite semnalul către alți neuroni;
+\item sinapsele: realizează conexiunile dintre neuroni.
+\end{itemize}
+
+Atunci când potențialul electric acumulat depășește un anumit prag, neuronul poate genera un semnal electric.
+
+\subsection{Neuronul artificial}
+
+Neuronul artificial reprezintă o simplificare matematică a neuronului biologic.
+
+Acesta primește mai multe intrări, fiecare având asociată o pondere.
+
+Intrările sunt combinate printr-o sumă ponderată, iar rezultatul este comparat cu un prag.
+
+Modelul matematic este:
+
+\(z=w_1x_1+w_2x_2+\dots+w_nx_n+b\)
+
+unde:
+
+\begin{itemize}
+\item \(x_i\) reprezintă intrările;
+\item \(w_i\) reprezintă ponderile;
+\item \(b\) reprezintă bias-ul;
+\item \(z\) reprezintă suma ponderată.
+\end{itemize}
+
+Ieșirea neuronului este determinată printr-o funcție de activare.
+
+Pentru perceptronul clasic:
+
+\[
+\hat y =
+\begin{cases}
+1, & z>0 \\
+0, & z\leq 0
+\end{cases}
+\]
+
+\subsection{Istoricul Perceptronului}
+
+Primele modele matematice ale neuronilor artificiali au fost propuse de Warren McCulloch și Walter Pitts în anul 1943.
+
+Ulterior, Donald Hebb a formulat în 1949 o regulă de învățare bazată pe întărirea conexiunilor dintre neuronii care se activează împreună.
+
+În 1957, Frank Rosenblatt a introdus perceptronul, un model capabil să învețe automat ponderile asociate intrărilor.
+
+Perceptronul a fost utilizat inițial pentru probleme de recunoaștere a formelor și a caracterelor.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Perceptronul este un algoritm de învățare supervizată.
+
+\textbf{Obs. 2.} Perceptronul clasic este utilizat pentru clasificare binară.
+
+\textbf{Obs. 3.} Fiecare intrare are asociată o pondere care determină influența acesteia asupra rezultatului.
+
+\textbf{Obs. 4.} Bias-ul permite deplasarea pragului de decizie.
+
+\textbf{Obs. 5.} Perceptronul este un clasificator liniar, deci poate separa corect doar date liniar separabile.
+
+\textbf{Obs. 6.} Ponderile perceptronului sunt ajustate automat în timpul antrenării, pe baza erorilor de clasificare.
+
+\section{Modelul matematic al Perceptronului}
+
+Perceptronul este un clasificator liniar care primește un vector de intrare și produce o etichetă binară.
+
+Decizia este luată pe baza unei sume ponderate a intrărilor, comparată cu un prag de activare.
+
+\subsection{Intrări și ponderi}
+
+Considerăm un vector de intrare:
+
+\(x=(x_1,x_2,\dots,x_n)\)
+
+Fiecărei intrări îi este asociată o pondere:
+
+\(w=(w_1,w_2,\dots,w_n)\)
+
+Ponderile determină influența fiecărei caracteristici asupra rezultatului.
+
+\subsection{Suma ponderată}
+
+Perceptronul calculează:
+
+\(z=w_1x_1+w_2x_2+\dots+w_nx_n+b\)
+
+În notație vectorială:
+
+\(z=w^Tx+b\)
+
+unde \(b\) reprezintă bias-ul.
+
+\textbf{Observație.}
+
+Bias-ul poate fi inclus în suma ponderată introducând o intrare suplimentară \(x_0=1\), cu ponderea \(w_0=b\).
+
+Astfel:
+
+\(z=w_0x_0+w_1x_1+\dots+w_nx_n\)
+
+\subsection{Pragul de activare}
+
+Perceptronul compară suma ponderată cu un prag.
+
+În forma generală:
+
+\begin{itemize}
+\item dacă suma ponderată depășește pragul, ieșirea este 1;
+\item în caz contrar, ieșirea este 0.
+\end{itemize}
+
+Pragul poate fi inclus în bias, astfel încât comparația să se realizeze cu zero.
+
+\subsection{Funcția de activare}
+
+Pentru perceptronul clasic utilizăm funcția treaptă:
+
+\[
+\hat{y}=
+\begin{cases}
+1, & w^Tx+b>0 \\
+0, & w^Tx+b\leq 0
+\end{cases}
+\]
+
+Aceasta transformă suma ponderată într-o etichetă binară.
+
+\subsection{Exemplu numeric}
+
+Considerăm un perceptron cu două intrări:
+
+\(x_1=1,\quad x_2=0\)
+
+Ponderile sunt:
+
+\(w_1=2,\quad w_2=-1\)
+
+iar bias-ul:
+
+\(b=-1\)
+
+Calculăm:
+
+\(z=2\cdot1+(-1)\cdot0-1=1\)
+
+Deoarece:
+
+\(z>0\)
+
+rezultă:
+
+\(\hat{y}=1\)
+
+\subsection{Interpretarea geometrică}
+
+Perceptronul separă spațiul caracteristicilor folosind o dreaptă sau, în dimensiuni mai mari, un hiperplan.
+
+Ecuația frontierei de decizie este:
+
+\(w^Tx+b=0\)
+
+Pentru două caracteristici:
+
+\(w_1x_1+w_2x_2+b=0\)
+
+Aceasta reprezintă ecuația unei drepte.
+
+Punctele pentru care:
+
+\(w^Tx+b>0\)
+
+sunt clasificate cu eticheta 1.
+
+Punctele pentru care:
+
+\(w^Tx+b\leq0\)
+
+sunt clasificate cu eticheta 0.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Perceptronul calculează o sumă ponderată a intrărilor.
+
+\textbf{Obs. 2.} Bias-ul poate fi reprezentat printr-o intrare suplimentară \(x_0=1\).
+
+\textbf{Obs. 3.} Funcția de activare transformă suma ponderată într-o etichetă binară.
+
+\textbf{Obs. 4.} Frontiera de decizie este definită de ecuația \(w^Tx+b=0\).
+
+\textbf{Obs. 5.} Un singur perceptron poate reprezenta doar frontiere de decizie liniare.
+
+\textbf{Obs. 6.} Funcția treaptă utilizată de perceptron nu este derivabilă în punctul de prag, însă algoritmul clasic de învățare nu necesită derivarea acesteia.
+
+
+\section{Algoritmul de învățare al Perceptronului}
+
+Scopul antrenării perceptronului este determinarea ponderilor care permit clasificarea corectă a exemplelor din setul de antrenare.
+
+Algoritmul ajustează ponderile atunci când predicția este diferită de eticheta reală.
+
+\subsection{Inițializarea ponderilor}
+
+Considerăm un set de antrenare:
+
+\(E=\{(x^{(i)},y^{(i)})\}_{i=1}^{N}\)
+
+unde:
+
+\begin{itemize}
+\item \(x^{(i)}\) reprezintă vectorul caracteristicilor;
+\item \(y^{(i)}\) reprezintă eticheta reală;
+\item \(N\) reprezintă numărul exemplelor.
+\end{itemize}
+
+Inițial, ponderile pot fi setate la zero:
+
+\(w_0=w_1=\dots=w_n=0\)
+
+\textbf{Observație.}
+
+Pentru a include bias-ul în calcul, folosim \(x_0=1\).
+
+\subsection{Calcularea predicției}
+
+Pentru fiecare exemplu calculăm suma ponderată:
+
+\(z=\sum_{j=0}^{n}w_jx_j\)
+
+Predicția este:
+
+\[
+\hat{y}=
+\begin{cases}
+1, & z>0 \\
+0, & z\leq0
+\end{cases}
+\]
+
+Comparăm predicția cu eticheta reală.
+
+\subsection{Regula de actualizare a ponderilor}
+
+Dacă predicția este corectă, ponderile nu se modifică.
+
+Dacă predicția este greșită, actualizăm ponderile folosind:
+
+\(w_j \leftarrow w_j+\eta(y-\hat{y})x_j\)
+
+unde:
+
+\begin{itemize}
+\item \(w_j\) reprezintă ponderea actualizată;
+\item \(\eta\) reprezintă rata de învățare;
+\item \(y\) reprezintă eticheta reală;
+\item \(\hat{y}\) reprezintă predicția;
+\item \(x_j\) reprezintă valoarea caracteristicii.
+\end{itemize}
+
+\textbf{Cazul 1: Predicția este corectă}
+
+Dacă:
+
+\(y=\hat{y}\)
+
+atunci:
+
+\(y-\hat{y}=0\)
+
+și ponderile rămân neschimbate.
+
+\textbf{Cazul 2: Eticheta reală este 1, dar predicția este 0}
+
+Atunci:
+
+\(y-\hat{y}=1\)
+
+și:
+
+\(w_j \leftarrow w_j+\eta x_j\)
+
+Ponderile asociate intrărilor pozitive cresc.
+
+\textbf{Cazul 3: Eticheta reală este 0, dar predicția este 1}
+
+Atunci:
+
+\(y-\hat{y}=-1\)
+
+și:
+
+\(w_j \leftarrow w_j-\eta x_j\)
+
+Ponderile asociate intrărilor pozitive scad.
+
+\subsection{Rata de învățare}
+
+Parametrul \(\eta\) controlează mărimea actualizărilor.
+
+Exemple:
+
+\begin{itemize}
+\item \(\eta=1\): actualizări relativ mari;
+\item \(\eta=0.1\): actualizări mai mici;
+\item \(\eta=0.01\): actualizări și mai mici.
+\end{itemize}
+
+\textbf{Observație.}
+
+Rata de învățare trebuie să fie pozitivă.
+
+\subsection{Exemplu de actualizare}
+
+Considerăm:
+
+\(x=(1,1)\)
+
+\(w=(0,0)\)
+
+\(b=0\)
+
+\(\eta=0.5\)
+
+Eticheta reală este:
+
+\(y=1\)
+
+Calculăm:
+
+\(z=0\cdot1+0\cdot1+0=0\)
+
+Deoarece \(z\leq0\), predicția este:
+
+\(\hat{y}=0\)
+
+Eroarea este:
+
+\(y-\hat{y}=1\)
+
+Actualizăm ponderile:
+
+\(w_1=0+0.5\cdot1\cdot1=0.5\)
+
+\(w_2=0+0.5\cdot1\cdot1=0.5\)
+
+Actualizăm și bias-ul:
+
+\(b=0+0.5\cdot1=0.5\)
+
+Noii parametri sunt:
+
+\(w=(0.5,0.5)\)
+
+\(b=0.5\)
+
+\subsection{Epoci de antrenare}
+
+O epocă reprezintă parcurgerea completă a setului de antrenare.
+
+În timpul unei epoci:
+
+\begin{enumerate}
+\item selectăm fiecare exemplu;
+\item calculăm predicția;
+\item comparăm predicția cu eticheta reală;
+\item actualizăm ponderile dacă predicția este greșită.
+\end{enumerate}
+
+Procesul este repetat până când:
+
+\begin{itemize}
+\item toate exemplele sunt clasificate corect;
+\item sau este atins un număr maxim de epoci.
+\end{itemize}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Ponderile sunt actualizate doar atunci când perceptronul greșește.
+
+\textbf{Obs. 2.} Actualizarea depinde de eroarea \(y-\hat{y}\).
+
+\textbf{Obs. 3.} Bias-ul se actualizează folosind aceeași regulă, considerând \(x_0=1\).
+
+\textbf{Obs. 4.} O epocă reprezintă parcurgerea completă a setului de antrenare.
+
+\textbf{Obs. 5.} Ordinea exemplelor poate influența evoluția ponderilor.
+
+\textbf{Obs. 6.} Pentru date liniar separabile, algoritmul perceptronului converge după un număr finit de actualizări, dacă rata de învățare este pozitivă și constantă.
+
+\textbf{Obs. 7.} Pentru date care nu sunt liniar separabile, algoritmul nu garantează convergența.
+
+
+\section{Exemple de antrenare}
+
+Vom studia modul în care perceptronul învață funcțiile logice AND și OR.
+
+Pentru ambele exemple utilizăm:
+
+\begin{itemize}
+\item două intrări binare \(x_1,x_2\);
+\item o intrare suplimentară \(x_0=1\), pentru bias;
+\item ponderi inițiale egale cu zero;
+\item rata de învățare \(\eta=1\).
+\end{itemize}
+
+Predicția se calculează folosind:
+
+\(z=w_0+w_1x_1+w_2x_2\)
+
+\(\hat y=1\), dacă \(z>0\), și \(\hat y=0\), dacă \(z\leq0\).
+
+Regula de actualizare este:
+
+\(w_j \leftarrow w_j+\eta(y-\hat y)x_j\)
+
+\subsection{Învățarea funcției AND}
+
+Funcția AND produce valoarea 1 doar atunci când ambele intrări sunt 1.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & AND \\
+\hline
+0 & 0 & 0 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+Inițial:
+
+\(w_0=w_1=w_2=0\)
+
+\textbf{Epoca 1}
+
+Primele trei exemple sunt clasificate corect, deoarece suma ponderată este zero.
+
+Pentru exemplul \((1,1)\):
+
+\(z=0\), deci \(\hat y=0\).
+
+Eticheta reală este \(y=1\), deci actualizăm:
+
+\(w_0=0+1=1\)
+
+\(w_1=0+1=1\)
+
+\(w_2=0+1=1\)
+
+La finalul primei epoci:
+
+\((w_0,w_1,w_2)=(1,1,1)\)
+
+\textbf{Epoca 2}
+
+Pentru \((0,0)\), obținem \(z=1\), deci predicția este greșită.
+
+Actualizăm bias-ul:
+
+\((w_0,w_1,w_2)=(0,1,1)\)
+
+Pentru \((0,1)\), obținem \(z=1\), deci scădem ponderile corespunzătoare intrărilor active:
+
+\((w_0,w_1,w_2)=(-1,1,0)\)
+
+Celelalte două exemple sunt clasificate corect.
+
+La finalul epocii:
+
+\((w_0,w_1,w_2)=(-1,1,0)\)
+
+\textbf{Epoca 3}
+
+Singurul exemplu clasificat greșit este \((1,0)\).
+
+După actualizare:
+
+\((w_0,w_1,w_2)=(-2,0,0)\)
+
+\textbf{Epoca 4}
+
+Pentru \((1,1)\), perceptronul prezice 0 în loc de 1.
+
+Actualizăm:
+
+\((w_0,w_1,w_2)=(-1,1,1)\)
+
+\textbf{Epoca 5}
+
+Toate exemplele sunt clasificate corect.
+
+Prin urmare, perceptronul a învățat funcția AND.
+
+Modelul final este:
+
+\(z=-1+x_1+x_2\)
+
+Verificare:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & \(z\) & \(\hat y\) \\
+\hline
+0 & 0 & -1 & 0 \\
+0 & 1 & 0 & 0 \\
+1 & 0 & 0 & 0 \\
+1 & 1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Învățarea funcției OR}
+
+Funcția OR produce valoarea 1 dacă cel puțin una dintre intrări este 1.
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & OR \\
+\hline
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+Inițial:
+
+\((w_0,w_1,w_2)=(0,0,0)\)
+
+\textbf{Epoca 1}
+
+Pentru \((0,0)\), predicția este corectă.
+
+Pentru \((0,1)\), predicția este 0, dar eticheta reală este 1.
+
+Actualizăm:
+
+\((w_0,w_1,w_2)=(1,0,1)\)
+
+Celelalte exemple sunt clasificate corect.
+
+\textbf{Epoca 2}
+
+Pentru \((0,0)\), predicția este 1 în loc de 0.
+
+Actualizăm:
+
+\((w_0,w_1,w_2)=(0,0,1)\)
+
+Pentru \((1,0)\), predicția este 0 în loc de 1.
+
+Actualizăm:
+
+\((w_0,w_1,w_2)=(1,1,1)\)
+
+\textbf{Epoca 3}
+
+Pentru \((0,0)\), predicția este greșită.
+
+Actualizăm:
+
+\((w_0,w_1,w_2)=(0,1,1)\)
+
+Celelalte exemple sunt clasificate corect.
+
+\textbf{Epoca 4}
+
+Toate exemplele sunt clasificate corect.
+
+Modelul final este:
+
+\(z=x_1+x_2\)
+
+Verificare:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & \(z\) & \(\hat y\) \\
+\hline
+0 & 0 & 0 & 0 \\
+0 & 1 & 1 & 1 \\
+1 & 0 & 1 & 1 \\
+1 & 1 & 2 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Calculul manual al ponderilor}
+
+Pentru a urmări mai ușor antrenarea, putem utiliza un tabel în care înregistrăm fiecare actualizare.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Intrare & \(y\) & \(\hat y\) & Eroare & Actualizare \\
+\hline
+(0,0) & 0 & 0 & 0 & Nu \\
+(0,1) & 1 & 0 & 1 & Da \\
+(1,0) & 1 & 1 & 0 & Nu \\
+(1,1) & 1 & 1 & 0 & Nu \\
+\hline
+\end{tabular}
+\end{center}
+
+Tabelul corespunde primei epoci de antrenare pentru funcția OR.
+
+\subsection{Exemplu cu mai multe epoci}
+
+Pentru funcția OR, evoluția ponderilor este:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Epoca & \(w_0\) & \(w_1\) & \(w_2\) \\
+\hline
+Inițial & 0 & 0 & 0 \\
+1 & 1 & 0 & 1 \\
+2 & 1 & 1 & 1 \\
+3 & 0 & 1 & 1 \\
+4 & 0 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+Observăm că ponderile se modifică doar atunci când perceptronul clasifică greșit un exemplu.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Funcțiile AND și OR sunt liniar separabile și pot fi învățate de un singur perceptron.
+
+\textbf{Obs. 2.} Ponderile sunt actualizate imediat după fiecare exemplu clasificat greșit.
+
+\textbf{Obs. 3.} Ordinea exemplelor poate influența numărul de epoci necesare.
+
+\textbf{Obs. 4.} O epocă fără erori indică faptul că perceptronul clasifică corect toate exemplele de antrenare.
+
+\textbf{Obs. 5.} Ponderile finale nu sunt unice. Pot exista mai multe combinații de ponderi care reprezintă aceeași funcție logică.
+
+\section{Limitările Perceptronului}
+
+Perceptronul simplu este un clasificator liniar, ceea ce înseamnă că poate separa datele folosind o dreaptă sau un hiperplan.
+
+Această proprietate reprezintă și principala sa limitare.
+
+\subsection{Separabilitate liniară}
+
+Un set de date este liniar separabil dacă există o dreaptă care separă perfect exemplele aparținând celor două clase.
+
+Pentru două caracteristici, frontiera de decizie este:
+
+\(w_1x_1+w_2x_2+b=0\)
+
+Exemple de funcții liniar separabile:
+
+\begin{itemize}
+\item AND;
+\item OR;
+\item NAND.
+\end{itemize}
+
+Aceste funcții pot fi reprezentate folosind un singur perceptron.
+
+\subsection{De ce un singur perceptron nu poate învăța XOR}
+
+Funcția XOR produce valoarea 1 atunci când intrările sunt diferite.
+
+Tabelul de adevăr este:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & XOR \\
+\hline
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+Pentru ca un perceptron să reprezinte XOR, trebuie să existe ponderi \(w_1,w_2\) și un bias \(b\) care satisfac simultan:
+
+Pentru \((0,0)\):
+
+\(b\leq0\)
+
+Pentru \((0,1)\):
+
+\(w_2+b>0\)
+
+Pentru \((1,0)\):
+
+\(w_1+b>0\)
+
+Pentru \((1,1)\):
+
+\(w_1+w_2+b\leq0\)
+
+Din condițiile pentru \((0,1)\) și \((1,0)\) rezultă:
+
+\(w_1>-b\)
+
+\(w_2>-b\)
+
+Adunând:
+
+\(w_1+w_2>-2b\)
+
+Prin adăugarea lui \(b\):
+
+\(w_1+w_2+b>-b\)
+
+Dar \(b\leq0\), deci:
+
+\(-b\geq0\)
+
+Prin urmare:
+
+\(w_1+w_2+b>0\)
+
+Aceasta contrazice condiția necesară pentru \((1,1)\):
+
+\(w_1+w_2+b\leq0\)
+
+Așadar, XOR nu poate fi reprezentat folosind un singur perceptron.
+
+\subsection{Rezolvarea XOR folosind mai mulți perceptroni}
+
+Deși un singur perceptron nu poate reprezenta XOR, putem combina mai mulți perceptroni pentru a obține această funcție.
+
+Folosim trei perceptroni:
+
+\begin{enumerate}
+\item primul calculează OR;
+\item al doilea calculează NAND;
+\item al treilea calculează AND între rezultatele primilor doi.
+\end{enumerate}
+
+Identitatea logică utilizată este:
+
+\(XOR(x_1,x_2)=AND(OR(x_1,x_2),NAND(x_1,x_2))\)
+
+Primii doi perceptroni formează un nivel intermediar, iar al treilea produce rezultatul final.
+
+\subsection{Calculul ponderilor pentru XOR}
+
+Utilizăm aceeași funcție de activare:
+
+\[
+f(z)=
+\begin{cases}
+1, & z>0 \\
+0, & z\leq0
+\end{cases}
+\]
+
+\textbf{Perceptronul 1 - OR}
+
+Alegem:
+
+\(w_1=1,\quad w_2=1,\quad b=0\)
+
+Suma ponderată este:
+
+\(z_1=x_1+x_2\)
+
+Ieșirea:
+
+\(h_1=f(x_1+x_2)\)
+
+\textbf{Perceptronul 2 - NAND}
+
+Alegem:
+
+\(w_1=-1,\quad w_2=-1,\quad b=2\)
+
+Suma ponderată este:
+
+\(z_2=2-x_1-x_2\)
+
+Ieșirea:
+
+\(h_2=f(2-x_1-x_2)\)
+
+\textbf{Perceptronul 3 - AND}
+
+Acest perceptron primește intrările \(h_1\) și \(h_2\).
+
+Alegem:
+
+\(w_1=1,\quad w_2=1,\quad b=-1\)
+
+Suma ponderată este:
+
+\(z_3=h_1+h_2-1\)
+
+Ieșirea finală:
+
+\(\hat y=f(h_1+h_2-1)\)
+
+Prin urmare, rețeaua calculează:
+
+\(\hat y=f(f(x_1+x_2)+f(2-x_1-x_2)-1)\)
+
+\subsection{Verificarea tabelului de adevăr}
+
+Verificăm toate combinațiile posibile.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & OR & NAND & XOR \\
+\hline
+0 & 0 & 0 & 1 & 0 \\
+0 & 1 & 1 & 1 & 1 \\
+1 & 0 & 1 & 1 & 1 \\
+1 & 1 & 1 & 0 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Cazul 1:} \(x_1=0,\ x_2=0\)
+
+\(h_1=f(0)=0\)
+
+\(h_2=f(2)=1\)
+
+\(\hat y=f(0+1-1)=f(0)=0\)
+
+\textbf{Cazul 2:} \(x_1=0,\ x_2=1\)
+
+\(h_1=f(1)=1\)
+
+\(h_2=f(1)=1\)
+
+\(\hat y=f(1+1-1)=f(1)=1\)
+
+\textbf{Cazul 3:} \(x_1=1,\ x_2=0\)
+
+\(h_1=f(1)=1\)
+
+\(h_2=f(1)=1\)
+
+\(\hat y=f(1+1-1)=f(1)=1\)
+
+\textbf{Cazul 4:} \(x_1=1,\ x_2=1\)
+
+\(h_1=f(2)=1\)
+
+\(h_2=f(0)=0\)
+
+\(\hat y=f(1+0-1)=f(0)=0\)
+
+Observăm că toate rezultatele coincid cu tabelul de adevăr al funcției XOR.
+
+\subsection{Convergența algoritmului}
+
+Algoritmul clasic de învățare al perceptronului converge dacă datele sunt liniar separabile și rata de învățare este pozitivă și constantă.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Un singur perceptron poate reprezenta doar funcții liniar separabile.
+
+\textbf{Obs. 2.} AND și OR pot fi reprezentate folosind câte un singur perceptron.
+
+\textbf{Obs. 3.} XOR nu este liniar separabil și nu poate fi reprezentat de un singur perceptron.
+
+\textbf{Obs. 4.} XOR poate fi construit folosind trei perceptroni organizați pe două niveluri.
+
+\textbf{Obs. 5.} În exemplul prezentat, ponderile celor trei perceptroni au fost alese manual, nu învățate automat.
+
+\textbf{Obs. 6.} Combinarea mai multor perceptroni permite reprezentarea unor funcții mai complexe decât cele realizabile cu un singur perceptron.
+
+\textbf{Obs. 7.} Această idee reprezintă fundamentul rețelelor neuronale multistrat.
+
+\section{Aplicații practice}
+
+Perceptronul poate fi utilizat pentru probleme de clasificare, inclusiv recunoașterea cifrelor scrise de mână.
+
+În astfel de aplicații, imaginile sunt transformate în vectori numerici, iar perceptronul învață ponderile corespunzătoare caracteristicilor relevante.
+
+\subsection{Recunoașterea cifrelor}
+
+Considerăm o problemă în care dorim să distingem între imaginile care reprezintă cifrele 0 și 1.
+
+Avem două clase:
+
+\begin{itemize}
+\item clasa 0: imagini care conțin cifra 0;
+\item clasa 1: imagini care conțin cifra 1.
+\end{itemize}
+
+Fiecare imagine este reprezentată printr-o matrice de pixeli.
+
+Pentru imagini de dimensiune \(28\times28\), avem:
+
+\(28\cdot28=784\)
+
+pixeli.
+
+Fiecare pixel reprezintă o caracteristică a exemplului de antrenare.
+
+\subsection{Reprezentarea imaginilor ca vectori}
+
+Pentru a utiliza imaginea ca intrare într-un perceptron, transformăm matricea de pixeli într-un vector.
+
+Inițial:
+
+\begin{verbatim}
+Imagine 28 x 28
+
+[
+ [0, 0, 1, ...],
+ [0, 1, 1, ...],
+ [0, 0, 1, ...],
+ ...
+]
+\end{verbatim}
+
+După liniarizare:
+
+\begin{verbatim}
+x = [0, 0, 1, 0, 1, 1, ...]
+\end{verbatim}
+
+Vectorul rezultat conține 784 de caracteristici.
+
+Perceptronul va avea câte o pondere pentru fiecare pixel și un bias.
+
+Suma ponderată este:
+
+\(z=w_1x_1+w_2x_2+\dots+w_{784}x_{784}+b\)
+
+Predicția este:
+
+\(\hat y=1\), dacă \(z>0\), și \(\hat y=0\), în caz contrar.
+
+\subsection{Antrenarea pentru recunoașterea cifrelor}
+
+Considerăm un set de antrenare format din imagini etichetate.
+
+Pentru fiecare imagine:
+
+\begin{enumerate}
+\item transformăm imaginea într-un vector;
+\item calculăm suma ponderată;
+\item determinăm cifra prezisă;
+\item comparăm predicția cu eticheta reală;
+\item actualizăm ponderile dacă predicția este greșită.
+\end{enumerate}
+
+Regula de actualizare rămâne:
+
+\(w_j\leftarrow w_j+\eta(y-\hat y)x_j\)
+
+Pentru imagini binare, doar pixelii cu valoarea 1 contribuie la actualizarea ponderilor.
+
+\textbf{Observație.}
+
+Dacă un pixel are valoarea \(x_j=0\), ponderea asociată acestuia nu se modifică la actualizarea respectivă.
+
+\subsection{Interpretarea ponderilor}
+
+Ponderile învățate pot fi reprezentate sub forma unei imagini de dimensiune \(28\times28\).
+
+Astfel, putem observa ce regiuni ale imaginii contribuie pozitiv sau negativ la clasificare.
+
+\begin{itemize}
+\item ponderile pozitive favorizează clasificarea în clasa 1;
+\item ponderile negative favorizează clasificarea în clasa 0;
+\item ponderile apropiate de zero au o influență redusă.
+\end{itemize}
+
+\subsection{Clasificarea cu mai multe clase}
+
+Perceptronul clasic produce o etichetă binară.
+
+Pentru clasificarea mai multor clase putem utiliza mai mulți perceptroni, câte unul pentru fiecare clasă.
+
+De exemplu, pentru recunoașterea cifrelor de la 0 la 9 putem utiliza 10 perceptroni.
+
+Fiecare perceptron este antrenat să recunoască o anumită cifră.
+
+Această abordare se numește One-vs-Rest.
+
+\subsection{Reprezentarea One-Hot}
+
+Pentru clasificarea cu mai multe clase putem reprezenta etichetele folosind vectori One-Hot.
+
+Exemplu pentru trei clase:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Clasă & Reprezentare One-Hot \\
+\hline
+0 & (1,0,0) \\
+1 & (0,1,0) \\
+2 & (0,0,1) \\
+\hline
+\end{tabular}
+\end{center}
+
+Fiecare clasă este reprezentată printr-un vector care conține o singură valoare 1, iar restul componentelor sunt 0.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Imaginile trebuie transformate în vectori numerici înainte de a fi utilizate de perceptron.
+
+\textbf{Obs. 2.} O imagine de \(28\times28\) pixeli produce 784 de caracteristici.
+
+\textbf{Obs. 3.} Fiecare caracteristică are asociată o pondere.
+
+\textbf{Obs. 4.} Ponderile pot fi interpretate vizual pentru a observa caracteristicile importante.
+
+\textbf{Obs. 5.} Pentru clasificarea mai multor clase putem utiliza câte un perceptron pentru fiecare clasă.
+
+\textbf{Obs. 6.} Reprezentarea One-Hot utilizează un vector cu o singură componentă egală cu 1.
+
+\textbf{Obs. 7.} Perceptronul simplu este limitat la separări liniare, motiv pentru care problemele complexe pot necesita rețele neuronale multistrat.
+
+\section{Recapitulare}
+
+\subsection{Modelul Perceptronului}
+
+Perceptronul este un clasificator liniar utilizat pentru probleme de clasificare binară.
+
+Acesta primește un vector de intrare și calculează o sumă ponderată.
+
+Formula generală este:
+
+\(z=w_1x_1+w_2x_2+\dots+w_nx_n+b\)
+
+unde:
+
+\begin{itemize}
+\item \(x_i\) reprezintă caracteristicile;
+\item \(w_i\) reprezintă ponderile;
+\item \(b\) reprezintă bias-ul.
+\end{itemize}
+
+\subsection{Funcția de activare}
+
+Perceptronul utilizează o funcție treaptă.
+
+\[
+\hat y=
+\begin{cases}
+1, & z>0 \\
+0, & z\leq0
+\end{cases}
+\]
+
+Funcția transformă suma ponderată într-o etichetă binară.
+
+\subsection{Actualizarea ponderilor}
+
+Regula de învățare este:
+
+\(w_j\leftarrow w_j+\eta(y-\hat y)x_j\)
+
+Pentru bias:
+
+\(b\leftarrow b+\eta(y-\hat y)\)
+
+unde:
+
+\begin{itemize}
+\item \(\eta\) reprezintă rata de învățare;
+\item \(y\) reprezintă eticheta reală;
+\item \(\hat y\) reprezintă predicția.
+\end{itemize}
+
+\textbf{Observație.}
+
+Ponderile sunt actualizate doar atunci când predicția este greșită.
+
+\subsection{Epoci de antrenare}
+
+O epocă reprezintă o parcurgere completă a setului de antrenare.
+
+Antrenarea continuă până când:
+
+\begin{itemize}
+\item toate exemplele sunt clasificate corect;
+\item sau este atins numărul maxim de epoci.
+\end{itemize}
+
+\subsection{Separabilitate liniară}
+
+Un singur perceptron poate reprezenta doar funcții liniar separabile.
+
+Exemple:
+
+\begin{itemize}
+\item AND;
+\item OR;
+\item NAND.
+\end{itemize}
+
+Frontiera de decizie este:
+
+\(w^Tx+b=0\)
+
+\subsection{Problema XOR}
+
+Funcția XOR nu este liniar separabilă.
+
+Prin urmare, un singur perceptron nu poate reprezenta XOR.
+
+Totuși, putem utiliza trei perceptroni:
+
+\begin{enumerate}
+\item OR;
+\item NAND;
+\item AND.
+\end{enumerate}
+
+Relația este:
+
+\(XOR(x_1,x_2)=AND(OR(x_1,x_2),NAND(x_1,x_2))\)
+
+\subsection{Aplicații practice}
+
+Perceptronul poate fi utilizat pentru:
+
+\begin{itemize}
+\item clasificare binară;
+\item recunoașterea cifrelor;
+\item clasificarea imaginilor;
+\item detectarea unor caracteristici.
+\end{itemize}
+
+Pentru o imagine de \(28\times28\) pixeli avem:
+
+\(28\cdot28=784\)
+
+caracteristici.
+
+\subsection{Clasificarea cu mai multe clase}
+
+Pentru mai multe clase putem utiliza câte un perceptron pentru fiecare clasă.
+
+Exemplu:
+
+Pentru cifrele 0--9 putem utiliza 10 perceptroni.
+
+Etichetele pot fi reprezentate folosind codificarea One-Hot.
+
+\subsection{Idei de reținut}
+
+\begin{enumerate}
+\item Perceptronul este un clasificator liniar.
+\item Fiecare intrare are asociată o pondere.
+\item Bias-ul permite deplasarea frontierei de decizie.
+\item Predicția este determinată printr-o funcție de activare.
+\item Ponderile sunt actualizate doar pentru exemplele clasificate greșit.
+\item O epocă reprezintă parcurgerea completă a datelor de antrenare.
+\item AND și OR sunt liniar separabile.
+\item XOR nu poate fi reprezentat de un singur perceptron.
+\item XOR poate fi construit folosind trei perceptroni.
+\item Perceptronul reprezintă unul dintre modelele fundamentale ale rețelelor neuronale.
+\end{enumerate}
+
+\section{Exerciții}
+
+\subsection{Ex. 1 - Calculul predicției}
+
+Considerăm un perceptron cu două intrări:
+
+\(x_1=1,\quad x_2=0\)
+
+Ponderile sunt:
+
+\(w_1=2,\quad w_2=-3\)
+
+Bias-ul este:
+
+\(b=-1\)
+
+Calculați:
+
+\begin{enumerate}
+\item suma ponderată \(z\);
+\item predicția \(\hat y\);
+\item noua predicție dacă \(x_2=1\).
+\end{enumerate}
+
+\subsection{Ex. 2 - Actualizarea ponderilor}
+
+Considerăm:
+
+\(x=(1,0,1)\)
+
+\(w=(0.5,-1,0.5)\)
+
+\(b=-1\)
+
+\(\eta=0.5\)
+
+Eticheta reală este:
+
+\(y=1\)
+
+Calculați:
+
+\begin{enumerate}
+\item suma ponderată;
+\item predicția;
+\item eroarea \(y-\hat y\);
+\item noile ponderi și noul bias.
+\end{enumerate}
+
+\subsection{Ex. 3 - Învățarea funcției NOR}
+
+Funcția NOR produce valoarea 1 doar atunci când ambele intrări sunt 0.
+
+Tabelul de adevăr este:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & NOR \\
+\hline
+0 & 0 & 1 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+Considerăm un perceptron cu:
+
+\(w_0=w_1=w_2=0\)
+
+și rata de învățare:
+
+\(\eta=1\)
+
+Folosim intrarea suplimentară \(x_0=1\).
+
+Predicția este:
+
+\(\hat y=1\), dacă \(z>0\), și \(\hat y=0\), dacă \(z\leq0\).
+
+Regula de actualizare este:
+
+\(w_j\leftarrow w_j+\eta(y-\hat y)x_j\)
+
+Parcurgem exemplele în ordinea din tabel.
+
+\textbf{Cerințe:}
+
+\begin{enumerate}
+\item Calculați predicția pentru fiecare exemplu.
+\item Actualizați ponderile după fiecare clasificare greșită.
+\item Determinați ponderile la finalul fiecărei epoci.
+\item Continuați până la obținerea unei epoci fără erori.
+\item Scrieți ecuația finală a perceptronului.
+\end{enumerate}
+
+Completați tabelul:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Epoca & \(w_0\) & \(w_1\) & \(w_2\) \\
+\hline
+Inițial & 0 & 0 & 0 \\
+1 & ........ & ........ & ........ \\
+2 & ........ & ........ & ........ \\
+3 & ........ & ........ & ........ \\
+4 & ........ & ........ & ........ \\
+5 & ........ & ........ & ........ \\
+6 & ........ & ........ & ........ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Ex. 4 - Construirea funcției NAND}
+
+Determinați ponderile unui perceptron care implementează funcția NAND.
+
+Tabelul de adevăr:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+\(x_1\) & \(x_2\) & NAND \\
+\hline
+0 & 0 & 1 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+Alegeți ponderile \(w_1,w_2\) și bias-ul \(b\) astfel încât perceptronul să clasifice corect toate exemplele.
+
+\subsection{Ex. 5 - Problema XOR}
+
+Explicați de ce funcția XOR nu poate fi reprezentată folosind un singur perceptron.
+
+Construiți apoi o rețea formată din trei perceptroni:
+
+\begin{itemize}
+\item OR;
+\item NAND;
+\item AND.
+\end{itemize}
+
+Verificați rezultatul pentru intrările:
+
+\((0,0), (0,1), (1,0), (1,1)\).
+
+\subsection{Ex. 6 - Adevărat sau Fals}
+
+Indicați dacă afirmațiile sunt adevărate sau false.
+
+\begin{enumerate}
+\item Perceptronul este un clasificator liniar.
+\item Ponderile sunt actualizate după fiecare exemplu, indiferent dacă predicția este corectă.
+\item Bias-ul poate fi reprezentat folosind \(x_0=1\).
+\item Funcția XOR poate fi reprezentată folosind un singur perceptron.
+\item O epocă reprezintă parcurgerea completă a setului de antrenare.
+\item Perceptronul converge pentru orice set de date.
+\end{enumerate}
+
+\subsection{Ex. 7 - Recapitulare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Perceptronul este un clasificator ............ .
+\item Suma ponderată se calculează folosind ............ .
+\item Funcția de activare produce o etichetă ............ .
+\item Ponderile se actualizează folosind eroarea ............ .
+\item Parametrul \(\eta\) reprezintă ............ .
+\item O epocă reprezintă ............ .
+\item XOR nu poate fi reprezentat de un singur perceptron deoarece nu este ............ .
+\end{enumerate}
+
+\subsection*{Răspunsuri}
+
+\begin{enumerate}
+
+\item
+\(z=1\), deci \(\hat y=1\).
+
+Pentru \(x_2=1\), obținem \(z=-2\), deci \(\hat y=0\).
+
+\item
+\(z=0\), deci \(\hat y=0\).
+
+Eroarea este 1.
+
+Noile ponderi sunt:
+
+\(w=(1,-1,1)\)
+
+Noul bias este:
+
+\(b=-0.5\)
+
+\item
+Ponderile finale pentru NOR sunt:
+
+\((w_0,w_1,w_2)=(1,-1,-1)\)
+
+Modelul final:
+
+\(z=1-x_1-x_2\)
+
+\item
+O soluție pentru NAND este:
+
+\(w_1=-1,\quad w_2=-1,\quad b=2\)
+
+Modelul:
+
+\(z=2-x_1-x_2\)
+
+\item
+XOR nu este liniar separabil.
+
+Poate fi reprezentat folosind:
+
+\(XOR=AND(OR,NAND)\)
+
+\item
+Adevărat, Fals, Adevărat, Fals, Adevărat, Fals.
+
+\item
+liniar, suma ponderată, binară, \(y-\hat y\), rata de învățare, parcurgerea completă a datelor, liniar separabilă.
+
+\end{enumerate}
+
+\end{document}

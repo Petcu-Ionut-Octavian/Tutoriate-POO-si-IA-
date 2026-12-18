@@ -1,0 +1,1269 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[romanian]{babel}
+\usepackage{geometry}
+\usepackage{multicol}
+
+\geometry{margin=2.5cm}
+
+\title{Tutoriat 8\\Template-uri și Funcții Lambda}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Template-uri în C++}
+
+Template-urile permit scrierea de funcții și clase generice, care pot lucra cu mai multe tipuri de date fără a rescrie aceeași implementare.
+
+Acestea reprezintă o formă de programare generică și sunt utilizate frecvent în biblioteca standard C++ (STL).
+
+\subsection{Ce sunt template-urile?}
+
+Un template reprezintă un șablon pe baza căruia compilatorul poate genera funcții sau clase pentru diferite tipuri de date.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+T suma(T a, T b) {
+    return a + b;
+}
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+suma(2, 3);
+suma(2.5, 3.5);
+\end{verbatim}
+
+Compilatorul generează variante corespunzătoare tipurilor utilizate.
+
+\subsection{Motivație și exemple}
+
+Fără template-uri, am putea scrie:
+
+\begin{verbatim}
+int maxim(int a, int b) {
+    return a > b ? a : b;
+}
+
+double maxim(double a, double b) {
+    return a > b ? a : b;
+}
+\end{verbatim}
+
+Observăm că implementările sunt aproape identice.
+
+Folosind template-uri:
+
+\begin{verbatim}
+template<typename T>
+T maxim(T a, T b) {
+    return a > b ? a : b;
+}
+\end{verbatim}
+
+Aceeași funcție poate fi utilizată pentru mai multe tipuri.
+
+\subsection{Function Templates}
+
+Un Function Template permite definirea unei funcții generice.
+
+Sintaxa generală:
+
+\begin{verbatim}
+template<typename T>
+T functie(T parametru) {
+    // implementare
+}
+\end{verbatim}
+
+Exemplu:
+
+\begin{verbatim}
+std::cout << maxim(10, 20);
+std::cout << maxim(2.5, 4.5);
+\end{verbatim}
+
+Tipul T este dedus automat de compilator.
+
+Putem specifica și explicit tipul:
+
+\begin{verbatim}
+maxim<int>(10, 20);
+maxim<double>(2.5, 4.5);
+\end{verbatim}
+
+\subsection{Class Templates}
+
+Template-urile pot fi utilizate și pentru definirea claselor generice.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+class Cutie {
+private:
+    T valoare;
+
+public:
+    explicit Cutie(T v)
+        : valoare(v) {
+    }
+
+    T getValoare() const {
+        return valoare;
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Cutie<int> c1(10);
+
+Cutie<double> c2(3.14);
+
+Cutie<std::string> c3("Salut");
+\end{verbatim}
+
+Aceeași clasă poate stoca valori de tipuri diferite.
+
+\subsection{Template-uri cu mai mulți parametri}
+
+Un template poate avea mai mulți parametri de tip.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T, typename U>
+class Pereche {
+public:
+    T primul;
+    U alDoilea;
+
+    Pereche(T a, U b)
+        : primul(a), alDoilea(b) {
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Pereche<int, double> p1(10, 3.14);
+
+Pereche<std::string, int>
+    p2("Ion", 20);
+\end{verbatim}
+
+Tipurile T și U pot fi diferite.
+
+\subsection{Specializarea template-urilor}
+
+Uneori dorim un comportament diferit pentru un anumit tip de date.
+
+În acest caz putem utiliza specializarea template-urilor.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+class Afisare {
+public:
+    void print(T valoare) {
+        std::cout << valoare << '\n';
+    }
+};
+
+template<>
+class Afisare<bool> {
+public:
+    void print(bool valoare) {
+        std::cout
+            << (valoare ? "Adevarat" : "Fals")
+            << '\n';
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Afisare<int> a;
+a.print(10);
+
+Afisare<bool> b;
+b.print(true);
+\end{verbatim}
+
+Pentru tipul bool este utilizată implementarea specializată.
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Template-urile permit reutilizarea codului pentru tipuri diferite.
+
+\textbf{Obs. 2.} Parametrul T reprezintă un tip generic, nu un tip concret.
+
+\textbf{Obs. 3.} Cuvintele cheie \texttt{typename} și \texttt{class} sunt echivalente în declararea parametrilor de tip ai template-urilor.
+
+\textbf{Obs. 4.} Tipurile utilizate trebuie să suporte operațiile efectuate în template. De exemplu, funcția maxim necesită operatorul >.
+
+\textbf{Obs. 5.} Template-urile sunt instanțiate de compilator pentru tipurile utilizate.
+
+\textbf{Obs. 6.} Template-urile reprezintă o formă de polimorfism static.
+
+\textbf{Obs. 7.} Specializarea permite definirea unui comportament particular pentru un anumit tip.
+
+\textbf{Obs. 8.} Template-urile sunt utilizate extensiv în STL, de exemplu în std::vector, std::map și std::pair.
+
+
+
+\section{Template-uri și moștenire}
+
+Template-urile pot fi utilizate împreună cu moștenirea pentru a construi ierarhii de clase generice.
+
+Astfel, putem combina reutilizarea codului oferită de template-uri cu extinderea comportamentului prin moștenire.
+
+\subsection{Moștenirea dintr-o clasă template}
+
+O clasă obișnuită poate moșteni o instanțiere a unei clase template.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+class Container {
+protected:
+    T valoare;
+
+public:
+    explicit Container(T v)
+        : valoare(v) {
+    }
+
+    T getValoare() const {
+        return valoare;
+    }
+};
+
+class ContainerInt : public Container<int> {
+public:
+    explicit ContainerInt(int v)
+        : Container<int>(v) {
+    }
+
+    void afisare() const {
+        std::cout << valoare << '\n';
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+ContainerInt c(10);
+
+c.afisare();
+\end{verbatim}
+
+Clasa ContainerInt moștenește o versiune concretă a clasei Container, în care T este int.
+
+\subsection{Clase derivate de tip template}
+
+Și clasa derivată poate fi un template.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+class Baza {
+protected:
+    T valoare;
+
+public:
+    explicit Baza(T v)
+        : valoare(v) {
+    }
+};
+
+template<typename T>
+class Derivata : public Baza<T> {
+public:
+    explicit Derivata(T v)
+        : Baza<T>(v) {
+    }
+
+    void afisare() const {
+        std::cout << this->valoare << '\n';
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Derivata<int> d1(10);
+
+Derivata<double> d2(3.14);
+
+d1.afisare();
+d2.afisare();
+\end{verbatim}
+
+\textbf{Observație.}
+
+Într-o clasă derivată de tip template, accesarea membrilor moșteniți dintr-o bază dependentă de T se face frecvent folosind \texttt{this->}.
+
+Acest lucru este necesar din cauza regulilor de căutare a numelor în template-uri.
+
+\subsection{Template-uri vs Polimorfism}
+
+Template-urile și metodele virtuale permit reutilizarea aceleiași interfețe, dar funcționează diferit.
+
+\textbf{Template-uri}
+
+\begin{itemize}
+\item tipurile sunt cunoscute la compilare;
+\item compilatorul generează implementări pentru tipurile utilizate;
+\item reprezintă polimorfism static.
+\end{itemize}
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+void afisare(const T& x) {
+    std::cout << x << '\n';
+}
+\end{verbatim}
+
+\textbf{Metode virtuale}
+
+\begin{itemize}
+\item necesită o relație de moștenire;
+\item metoda apelată depinde de tipul real al obiectului;
+\item reprezintă polimorfism dinamic.
+\end{itemize}
+
+Exemplu:
+
+\begin{verbatim}
+class Animal {
+public:
+    virtual void sunet() const {
+        std::cout << "Animal\n";
+    }
+
+    virtual ~Animal() = default;
+};
+
+class Dog : public Animal {
+public:
+    void sunet() const override {
+        std::cout << "Ham\n";
+    }
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Dog d;
+
+Animal& a = d;
+
+a.sunet();
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+Ham
+\end{verbatim}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} O clasă template poate fi utilizată drept clasă de bază.
+
+\textbf{Obs. 2.} O clasă derivată poate fi, la rândul ei, un template.
+
+\textbf{Obs. 3.} Container<int> și Container<double> reprezintă tipuri distincte. Nu există automat o relație de moștenire între ele.
+
+\textbf{Obs. 4.} Template-urile sunt rezolvate la compilare, iar metodele virtuale permit alegerea implementării la execuție.
+
+\textbf{Obs. 5.} O clasă template poate conține metode virtuale, însă o metodă virtuală nu poate fi ea însăși un function template.
+
+\textbf{Obs. 6.} Template-urile și moștenirea pot fi combinate, dar rezolvă probleme diferite: template-urile oferă genericitate, iar moștenirea permite extinderea și specializarea comportamentului.
+
+
+
+
+
+
+\section{Lambda Functions}
+
+Funcțiile lambda reprezintă funcții anonime care pot fi definite direct în locul în care sunt utilizate.
+
+Acestea sunt disponibile în C++ începând cu standardul C++11 și sunt utilizate frecvent împreună cu algoritmii din STL.
+
+\subsection{Ce este o funcție lambda?}
+
+O funcție lambda este o funcție care nu necesită un nume și care poate fi definită direct într-o expresie.
+
+Exemplu:
+
+\begin{verbatim}
+auto suma = [](int a, int b) {
+    return a + b;
+};
+
+std::cout << suma(3, 5);
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+8
+\end{verbatim}
+
+\textbf{Observație.}
+
+Cuvântul cheie \texttt{auto} permite compilatorului să deducă tipul obiectului lambda.
+
+\subsection{Sintaxa unei funcții lambda}
+
+Forma generală este:
+
+\begin{verbatim}
+[capturi](parametri) -> tip_returnat {
+    // implementare
+};
+\end{verbatim}
+
+Componente:
+
+\begin{itemize}
+\item capturi: variabile din exterior utilizate în lambda;
+\item parametri: argumentele funcției;
+\item tip returnat: tipul rezultatului;
+\item corp: instrucțiunile executate.
+\end{itemize}
+
+Exemplu:
+
+\begin{verbatim}
+auto patrat = [](int x) -> int {
+    return x * x;
+};
+\end{verbatim}
+
+\subsection{Parametri și tipul returnat}
+
+Funcțiile lambda pot primi parametri la fel ca funcțiile obișnuite.
+
+Exemplu:
+
+\begin{verbatim}
+auto maxim = [](int a, int b) {
+    return a > b ? a : b;
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+std::cout << maxim(10, 20);
+\end{verbatim}
+
+Tipul returnat este dedus automat atunci când acest lucru este posibil.
+
+Îl putem specifica explicit:
+
+\begin{verbatim}
+auto impartire = [](double a, double b)
+    -> double {
+    return a / b;
+};
+\end{verbatim}
+
+\subsection{Capturarea variabilelor}
+
+O funcție lambda poate utiliza variabile definite în exteriorul său.
+
+Pentru aceasta folosim lista de capturi.
+
+Exemplu:
+
+\begin{verbatim}
+int x = 10;
+
+auto afisare = [x]() {
+    std::cout << x;
+};
+
+afisare();
+\end{verbatim}
+
+
+Rezultat:
+
+\begin{verbatim}
+10
+\end{verbatim}
+
+Variabila x este capturată prin valoare.
+
+\subsection{Capturare prin valoare vs referință}
+
+\textbf{Capturare prin valoare}
+
+Se creează o copie a valorii capturate.
+
+Exemplu:
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [x]() {
+    std::cout << x << '\n';
+};
+
+x = 20;
+
+f();
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+10
+\end{verbatim}
+
+\textbf{Capturare prin referință}
+
+Lambda utilizează variabila originală.
+
+Exemplu:
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [&x]() {
+    x += 5;
+};
+
+f();
+
+std::cout << x;
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+15
+\end{verbatim}
+
+\textbf{Forme de capturare}
+
+\begin{itemize}
+\item \texttt{[x]}: capturează x prin valoare;
+\item \texttt{[\&x]}: capturează x prin referință;
+\item \texttt{[=]}: capturează implicit prin valoare variabilele utilizate;
+\item \texttt{[\&]}: capturează implicit prin referință variabilele utilizate;
+\item \texttt{[=, \&x]}: capturare implicită prin valoare, dar x prin referință;
+\item \texttt{[\&, x]}: capturare implicită prin referință, dar x prin valoare.
+\end{itemize}
+
+\subsection{Cuvântul cheie mutable}
+
+În mod implicit, variabilele capturate prin valoare nu pot fi modificate în corpul unei lambda obișnuite.
+
+Pentru a permite modificarea copiilor capturate folosim \texttt{mutable}.
+
+Exemplu:
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [x]() mutable {
+    x += 5;
+    std::cout << x << '\n';
+};
+
+f();
+
+std::cout << x << '\n';
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+15
+10
+\end{verbatim}
+
+\textbf{Observație.}
+
+Modificarea realizată prin \texttt{mutable} afectează copia capturată, nu variabila originală.
+
+\subsection{Lambda Functions și STL}
+
+Funcțiile lambda sunt utilizate frecvent împreună cu algoritmii din biblioteca standard.
+
+\textbf{Exemplul 1 - std::sort}
+
+\begin{verbatim}
+std::vector<int> v = {5, 2, 8, 1, 4};
+
+std::sort(
+    v.begin(),
+    v.end(),
+    [](int a, int b) {
+        return a > b;
+    }
+);
+\end{verbatim}
+
+
+Vectorul este sortat descrescător.
+
+\textbf{Exemplul 2 - std::count\_if}
+
+\begin{verbatim}
+std::vector<int> v = {1, 2, 3, 4, 5, 6};
+
+int nr = std::count_if(
+    v.begin(),
+    v.end(),
+    [](int x) {
+        return x % 2 == 0;
+    }
+);
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+nr = 3
+\end{verbatim}
+
+\textbf{Exemplul 3 - std::find\_if}
+
+\begin{verbatim}
+std::vector<int> v = {3, 7, 12, 5};
+
+auto it = std::find_if(
+    v.begin(),
+    v.end(),
+    [](int x) {
+        return x > 10;
+    }
+);
+
+if (it != v.end()) {
+    std::cout << *it;
+}
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+12
+\end{verbatim}
+
+Pentru aceste exemple sunt necesare:
+
+\begin{verbatim}
+#include <algorithm>
+#include <vector>
+#include <iostream>
+\end{verbatim}
+
+\subsection{Observații importante}
+
+\textbf{Obs. 1.} Funcțiile lambda sunt funcții anonime introduse în C++11.
+
+\textbf{Obs. 2.} Lista de capturi este delimitată prin paranteze pătrate.
+
+\textbf{Obs. 3.} Capturarea prin valoare creează o copie a variabilei.
+
+\textbf{Obs. 4.} Capturarea prin referință permite modificarea variabilei originale.
+
+\textbf{Obs. 5.} Cuvântul cheie \texttt{mutable} permite modificarea copiilor capturate prin valoare.
+
+\textbf{Obs. 6.} Funcțiile lambda sunt foarte utile pentru definirea comparatorilor și a predicatelor.
+
+\textbf{Obs. 7.} Funcțiile lambda pot fi transmise ca argumente altor funcții.
+
+\textbf{Obs. 8.} Trebuie evitată utilizarea unei lambda care păstrează referințe către variabile locale
+
+\section{Recapitulare}
+
+\subsection{Function Templates}
+
+Template-urile permit definirea unor funcții generice, care pot lucra cu tipuri diferite de date.
+
+Sintaxa generală:
+
+\begin{verbatim}
+template<typename T>
+T functie(T x) {
+    return x;
+}
+\end{verbatim}
+
+\textbf{Observație.} Tipul T este determinat la compilare.
+
+\subsection{Class Templates}
+
+Template-urile pot fi utilizate și pentru definirea claselor generice.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+class Cutie {
+public:
+    T valoare;
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+Cutie<int> a;
+Cutie<double> b;
+\end{verbatim}
+
+\textbf{Observație.} Cutie<int> și Cutie<double> reprezintă două tipuri distincte.
+
+\subsection{Template-uri și moștenire}
+
+O clasă template poate fi utilizată drept clasă de bază.
+
+Exemplu:
+
+\begin{verbatim}
+template<typename T>
+class Baza {
+public:
+    T valoare;
+};
+
+template<typename T>
+class Derivata : public Baza<T> {
+};
+\end{verbatim}
+
+\textbf{Observație.} Template-urile și moștenirea pot fi combinate pentru construirea unor ierarhii generice.
+
+\subsection{Polimorfism static vs dinamic}
+
+\textbf{Polimorfism static}
+
+\begin{itemize}
+\item este rezolvat la compilare;
+\item include template-uri și supraîncărcarea funcțiilor;
+\item nu necesită metode virtuale.
+\end{itemize}
+
+\textbf{Polimorfism dinamic}
+
+\begin{itemize}
+\item este rezolvat la execuție;
+\item utilizează metode virtuale;
+\item depinde de tipul real al obiectului.
+\end{itemize}
+
+\subsection{Lambda Functions}
+
+O funcție lambda reprezintă o funcție anonimă care poate fi definită direct în locul utilizării.
+
+Sintaxa generală:
+
+\begin{verbatim}
+[capturi](parametri) {
+    // implementare
+};
+\end{verbatim}
+
+Exemplu:
+
+\begin{verbatim}
+auto patrat = [](int x) {
+    return x * x;
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+std::cout << patrat(5);
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+25
+\end{verbatim}
+
+\subsection{Capturarea variabilelor}
+
+Principalele forme de capturare sunt:
+
+\begin{itemize}
+\item \texttt{[=]}: variabilele utilizate sunt capturate implicit prin valoare;
+\item \texttt{[\&]}: variabilele utilizate sunt capturate implicit prin referință;
+\item \texttt{[x]}: doar variabila x este capturată prin valoare;
+\item \texttt{[\&x]}: doar variabila x este capturată prin referință;
+\item \texttt{[=, \&x]}: capturare implicită prin valoare, dar x prin referință;
+\item \texttt{[\&, x]}: capturare implicită prin referință, dar x prin valoare.
+\end{itemize}
+
+\textbf{Capturare prin valoare}
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [x]() {
+    std::cout << x;
+};
+\end{verbatim}
+
+Lambda păstrează o copie a valorii lui x.
+
+\textbf{Capturare prin referință}
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [&x]() {
+    x += 5;
+};
+\end{verbatim}
+
+Lambda modifică variabila originală.
+
+\subsection{Cuvântul cheie mutable}
+
+Cuvântul cheie \texttt{mutable} permite modificarea variabilelor capturate prin valoare.
+
+Exemplu:
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [x]() mutable {
+    x += 5;
+    std::cout << x;
+};
+
+f();
+\end{verbatim}
+
+Rezultat:
+
+\begin{verbatim}
+15
+\end{verbatim}
+
+Variabila originală x rămâne egală cu 10.
+
+\subsection{Lambda și STL}
+
+Funcțiile lambda sunt utilizate frecvent cu algoritmi precum:
+
+\begin{itemize}
+\item \texttt{std::sort};
+\item \texttt{std::find\_if};
+\item \texttt{std::count\_if};
+\item \texttt{std::for\_each}.
+\end{itemize}
+
+Exemplu:
+
+\begin{verbatim}
+std::vector<int> v = {4, 1, 7, 2};
+
+std::sort(
+    v.begin(),
+    v.end(),
+    [](int a, int b) {
+        return a > b;
+    }
+);
+\end{verbatim}
+
+Vectorul va fi sortat descrescător.
+
+\subsection{Idei de reținut}
+
+\begin{enumerate}
+\item Template-urile permit scrierea de cod generic.
+\item Function Templates sunt utilizate pentru funcții generice.
+\item Class Templates sunt utilizate pentru clase generice.
+\item Template-urile reprezintă o formă de polimorfism static.
+\item Template-urile pot fi combinate cu moștenirea.
+\item Funcțiile lambda sunt funcții anonime.
+\item Capturarea prin valoare creează o copie.
+\item Capturarea prin referință permite modificarea variabilei originale.
+\item \texttt{mutable} permite modificarea copiilor capturate.
+\item Funcțiile lambda sunt utilizate frecvent împreună cu STL(Standard Template Library).
+\end{enumerate}
+
+
+\section{Exerciții}
+
+\subsection{Ex. 1 - Function Templates}
+
+Completați funcția template care returnează minimul dintre două valori.
+
+\begin{verbatim}
+template<typename T>
+T minim(T a, T b) {
+
+    return ............;
+}
+\end{verbatim}
+
+Precizați ce se afișează:
+
+\begin{verbatim}
+std::cout << minim(5, 3);
+std::cout << minim(2.5, 4.5);
+\end{verbatim}
+
+\subsection{Ex. 2 - Class Templates}
+
+Completați clasa generică:
+
+\begin{verbatim}
+template<typename T>
+class Cutie {
+private:
+    T valoare;
+
+public:
+    explicit Cutie(T v)
+        : valoare(v) {
+    }
+
+    ............ getValoare() const {
+        return valoare;
+    }
+};
+\end{verbatim}
+
+Creați două obiecte:
+
+\begin{itemize}
+\item unul care stochează un int;
+\item unul care stochează un std::string.
+\end{itemize}
+
+\subsection{Ex. 3 - Template-uri cu mai mulți parametri}
+
+Completați următoarea clasă:
+
+\begin{verbatim}
+template<typename T, typename U>
+class Pereche {
+public:
+    T primul;
+    U alDoilea;
+
+    Pereche(T a, U b)
+        : primul(a), alDoilea(b) {
+    }
+};
+\end{verbatim}
+
+Declarați un obiect care stochează:
+
+\begin{itemize}
+\item numele unui student;
+\item nota acestuia.
+\end{itemize}
+
+\subsection{Ex. 4 - Template-uri și moștenire}
+
+Considerăm următoarele clase:
+
+\begin{verbatim}
+template<typename T>
+class Baza {
+protected:
+    T valoare;
+
+public:
+    explicit Baza(T v)
+        : valoare(v) {
+    }
+};
+
+template<typename T>
+class Derivata : public Baza<T> {
+public:
+    explicit Derivata(T v)
+        : Baza<T>(v) {
+    }
+
+    void afisare() const {
+        std::cout << ............;
+    }
+};
+\end{verbatim}
+
+Completați metoda afisare() astfel încât să afișeze atributul moștenit.
+
+\subsection{Ex. 5 - Specializarea template-urilor}
+
+Considerăm:
+
+\begin{verbatim}
+template<typename T>
+void afisare(T x) {
+    std::cout << x;
+}
+\end{verbatim}
+
+Scrieți o specializare pentru tipul bool, astfel încât:
+
+\begin{verbatim}
+afisare(true);
+\end{verbatim}
+
+să afișeze:
+
+\begin{verbatim}
+Adevarat
+\end{verbatim}
+
+iar:
+
+\begin{verbatim}
+afisare(false);
+\end{verbatim}
+
+să afișeze:
+
+\begin{verbatim}
+Fals
+\end{verbatim}
+
+\subsection{Ex. 6 - Lambda Functions}
+
+Completați funcția lambda care calculează pătratul unui număr.
+
+\begin{verbatim}
+auto patrat = ............ {
+    return x * x;
+};
+\end{verbatim}
+
+Utilizare:
+
+\begin{verbatim}
+std::cout << patrat(5);
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\subsection{Ex. 7 - Capturarea variabilelor}
+
+Determinați afișarea:
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [x]() mutable {
+    x += 5;
+    std::cout << x << " ";
+};
+
+f();
+
+std::cout << x;
+\end{verbatim}
+
+Explicați de ce cele două valori sunt diferite.
+
+\subsection{Ex. 8 - Capturare prin referință}
+
+Determinați afișarea:
+
+\begin{verbatim}
+int x = 10;
+
+auto f = [&x]() {
+    x *= 2;
+};
+
+f();
+f();
+
+std::cout << x;
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\subsection{Ex. 9 - Lambda și STL}
+
+Considerăm vectorul:
+
+\begin{verbatim}
+std::vector<int> v = {
+    7, 2, 9, 4, 1, 6
+};
+\end{verbatim}
+
+Completați expresia lambda astfel încât vectorul să fie sortat descrescător.
+
+\begin{verbatim}
+std::sort(
+    v.begin(),
+    v.end(),
+    [](int a, int b) {
+        return ............;
+    }
+);
+\end{verbatim}
+
+Care este ordinea finală a elementelor?
+
+...........................................
+
+\subsection{Ex. 10 - Numărarea elementelor}
+
+Considerăm:
+
+\begin{verbatim}
+std::vector<int> v = {
+    3, 8, 12, 5, 14, 7, 20
+};
+\end{verbatim}
+
+Utilizați std::count\_if și o funcție lambda pentru a număra elementele pare mai mari decât 10.
+
+Completați:
+
+\begin{verbatim}
+int nr = std::count_if(
+    v.begin(),
+    v.end(),
+    [](int x) {
+        return ............;
+    }
+);
+\end{verbatim}
+
+Rezultat:
+
+...........................................
+
+\subsection{Ex. 11 - Adevărat sau Fals}
+
+Indicați dacă afirmațiile sunt adevărate sau false.
+
+\begin{enumerate}
+\item Template-urile sunt rezolvate la compilare.
+\item O clasă template nu poate fi moștenită.
+\item Template-urile reprezintă polimorfism dinamic.
+\item O funcție lambda poate captura variabile din exterior.
+\item Capturarea prin valoare modifică automat variabila originală.
+\item mutable permite modificarea copiilor capturate.
+\item Funcțiile lambda pot fi utilizate cu std::sort.
+\end{enumerate}
+
+\subsection{Ex. 12 - Recapitulare}
+
+Completați spațiile libere:
+
+\begin{enumerate}
+\item Template-urile permit scrierea de cod ............ .
+\item Parametrul T reprezintă un ............ generic.
+\item Template-urile sunt o formă de polimorfism ............ .
+\item O clasă template poate fi utilizată drept clasă de ............ .
+\item Funcțiile lambda sunt funcții ............ .
+\item Capturarea prin valoare se realizează folosind ............ .
+\item Capturarea prin referință se realizează folosind ............ .
+\item Cuvântul cheie ............ permite modificarea copiilor capturate.
+\item Algoritmul STL utilizat pentru sortare este ............ .
+\end{enumerate}
+
+\subsection*{Răspunsuri}
+
+\begin{enumerate}
+
+\item
+\begin{verbatim}
+return a < b ? a : b;
+\end{verbatim}
+Rezultat: 3 și 2.5.
+
+\item
+\begin{verbatim}
+T getValoare() const
+\end{verbatim}
+Exemple: Cutie<int> c1(3); Cutie<std::string> c2("Ion");
+
+\item
+\begin{verbatim}
+Pereche<std::string, int>
+    p("Ion", 10);
+\end{verbatim}
+
+\item
+\begin{verbatim}
+this->valoare
+\end{verbatim}
+
+\item
+\begin{verbatim}
+template<>
+void afisare<bool>(bool x) {
+    std::cout
+        << (x ? "Adevarat" : "Fals");
+}
+\end{verbatim}
+
+\item
+\begin{verbatim}
+[](int x)
+\end{verbatim}
+Rezultat: 25.
+
+\item 15 10. Lambda modifică doar copia capturată.
+
+\item 40.
+
+\item
+\begin{verbatim}
+return a > b;
+\end{verbatim}
+Rezultat: 9, 7, 6, 4, 2, 1.
+
+\item
+\begin{verbatim}
+return x > 10 && x % 2 == 0;
+\end{verbatim}
+Rezultat: 3.
+
+\item Adevărat, Fals, Fals, Adevărat, Fals, Adevărat, Adevărat.
+
+\item generic, tip, static, bază, anonime, [x] sau [=], [\&x] sau [\&], mutable, std::sort.
+
+\end{enumerate}
+
+\end{document}

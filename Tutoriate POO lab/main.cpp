@@ -1,650 +1,744 @@
-#include <exception>
 #include <iostream>
-#include <stdexcept>
 #include <string>
+#include <vector>
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <limits>
 
 /*========================================================
-  EXEMPLUL 1 - EXCEPȚIE DE TIP INT
+  EXEMPLUL 1 - FUNCTION TEMPLATE
 ========================================================*/
 
-void ex1_throw_int() {
+template<typename T>
+T maxim(T a, T b) {
+    return a > b ? a : b;
+}
 
-    try {
+void ex1_function_template() {
 
-        // Ce se afișează?
+    std::cout << maxim(10, 20) << '\n';
+    std::cout << maxim(3.5, 2.1) << '\n';
 
-        throw 10;
+    // Intrebari:
+    // 1. Ce tip are T la fiecare apel?
+    // 2. Ce se intampla daca apelam maxim(3, 4.5)?
+    // 3. Cum putem specifica explicit tipul T?
+}
+
+// ex1_function_template();
+
+
+/*========================================================
+  EXEMPLUL 2 - TEMPLATE CU MAI MULTI PARAMETRI
+========================================================*/
+
+template<typename T, typename U>
+void afiseaza_pereche(T a, U b) {
+    std::cout << a << " | " << b << '\n';
+}
+
+void ex2_template_doua_tipuri() {
+
+    afiseaza_pereche(10, 3.14);
+    afiseaza_pereche(std::string("Ion"), 10);
+    afiseaza_pereche('A', true);
+
+    // Intrebari:
+    // 1. Trebuie ca T si U sa fie acelasi tip?
+    // 2. Cate instante ale functiei genereaza compilatorul?
+}
+
+// ex2_template_doua_tipuri();
+
+
+/*========================================================
+  EXEMPLUL 3 - CLASS TEMPLATE
+========================================================*/
+
+template<typename T>
+class Cutie {
+private:
+    T valoare;
+
+public:
+    explicit Cutie(T v)
+        : valoare(std::move(v)) {
     }
-    catch (int x) {
 
+    const T& getValoare() const {
+        return valoare;
+    }
+
+    void setValoare(T v) {
+        valoare = std::move(v);
+    }
+};
+
+void ex3_class_template() {
+
+    Cutie<int> c1(10);
+    Cutie<std::string> c2("Salut");
+
+    std::cout << c1.getValoare() << '\n';
+    std::cout << c2.getValoare() << '\n';
+
+    c1.setValoare(25);
+
+    std::cout << c1.getValoare() << '\n';
+
+    // Intrebari:
+    // 1. Cutie<int> si Cutie<string> sunt acelasi tip?
+    // 2. De ce folosim typename T?
+    // 3. Ce rol are std::move?
+}
+
+// ex3_class_template();
+
+
+/*========================================================
+  EXEMPLUL 4 - SPECIALIZAREA TEMPLATE-URILOR
+========================================================*/
+
+template<typename T>
+struct Afisare {
+    static void print(const T& valoare) {
+        std::cout << valoare << '\n';
+    }
+};
+
+template<>
+struct Afisare<bool> {
+    static void print(bool valoare) {
         std::cout
-            << "Prins: "
-            << x
+            << (valoare ? "Adevarat" : "Fals")
             << '\n';
     }
+};
+
+void ex4_specializare() {
+
+    Afisare<int>::print(10);
+    Afisare<double>::print(3.14);
+    Afisare<bool>::print(true);
+
+    // Intrebari:
+    // 1. De ce bool are un comportament diferit?
+    // 2. Ce inseamna template<>?
+    // 3. Ce se intampla daca eliminam specializarea?
 }
 
-// ex1_throw_int();
+// ex4_specializare();
 
 
 /*========================================================
-  EXEMPLUL 2 - EXCEPȚIE DE TIP DOUBLE
+  EXEMPLUL 5 - TEMPLATE SI MOSTENIRE
 ========================================================*/
 
-void ex2_throw_double() {
+template<typename T>
+class Container {
+protected:
+    T valoare;
 
-    try {
-
-        // Ce tip este aruncat?
-
-        throw 3.14;
+public:
+    explicit Container(T v)
+        : valoare(std::move(v)) {
     }
-    catch (double x) {
+};
+
+template<typename T>
+class ContainerAfisabil : public Container<T> {
+public:
+    explicit ContainerAfisabil(T v)
+        : Container<T>(std::move(v)) {
+    }
+
+    void afiseaza() const {
+        std::cout << this->valoare << '\n';
+    }
+};
+
+void ex5_template_mostenire() {
+
+    ContainerAfisabil<int> a(100);
+    ContainerAfisabil<std::string> b("POO");
+
+    a.afiseaza();
+    b.afiseaza();
+
+    // Intrebari:
+    // 1. De ce scriem Container<T> la mostenire?
+    // 2. De ce folosim this->valoare?
+    // 3. Putem mosteni Container<int> intr-o clasa obisnuita?
+}
+
+// ex5_template_mostenire();
+
+
+/*========================================================
+  EXEMPLUL 6 - POLIMORFISM STATIC VS DINAMIC
+========================================================*/
+
+template<typename T>
+void descrie(const T& valoare) {
+    std::cout << "Template: " << valoare << '\n';
+}
+
+class Animal {
+public:
+    virtual void sunet() const {
+        std::cout << "Animal\n";
+    }
+
+    virtual ~Animal() = default;
+};
+
+class Pisica : public Animal {
+public:
+    void sunet() const override {
+        std::cout << "Miau\n";
+    }
+};
+
+void ex6_polimorfism() {
+
+    descrie(10);
+    descrie(3.14);
+
+    Pisica pisica;
+    Animal& animal = pisica;
+
+    animal.sunet();
+
+    // Intrebari:
+    // 1. Care apeluri sunt rezolvate la compilare?
+    // 2. Care apel este rezolvat dinamic?
+    // 3. Ce se intampla daca eliminam virtual?
+}
+
+// ex6_polimorfism();
+
+
+/*========================================================
+  EXEMPLUL 7 - LAMBDA SIMPLA
+========================================================*/
+
+void ex7_lambda_simpla() {
+
+    auto suma = [](int a, int b) {
+        return a + b;
+    };
+
+    auto patrat = [](int x) {
+        return x * x;
+    };
+
+    std::cout << suma(3, 5) << '\n';
+    std::cout << patrat(6) << '\n';
+
+    // Intrebari:
+    // 1. Ce reprezinta []?
+    // 2. Ce tip are variabila suma?
+    // 3. Este obligatoriu sa specificam tipul returnat?
+}
+
+// ex7_lambda_simpla();
+
+
+/*========================================================
+  EXEMPLUL 8 - CAPTURARE PRIN VALOARE [=]
+========================================================*/
+
+void ex8_capturare_valoare() {
+
+    int x = 10;
+    int y = 20;
+
+    auto f = [=]() {
+        std::cout << x + y << '\n';
+    };
+
+    x = 100;
+    y = 200;
+
+    f();
+
+    std::cout << x + y << '\n';
+
+    // Intrebari:
+    // 1. Ce se afiseaza la primul apel?
+    // 2. De ce lambda nu vede noile valori?
+    // 3. Cand sunt realizate copiile?
+}
+
+// ex8_capturare_valoare();
+
+
+/*========================================================
+  EXEMPLUL 9 - CAPTURARE PRIN REFERINTA [&]
+========================================================*/
+
+void ex9_capturare_referinta() {
+
+    int x = 10;
+    int y = 20;
+
+    auto f = [&]() {
+        x += 5;
+        y *= 2;
+    };
+
+    f();
+    f();
+
+    std::cout << x << " " << y << '\n';
+
+    // Intrebari:
+    // 1. Ce valori au x si y dupa primul apel?
+    // 2. Dar dupa al doilea?
+    // 3. De ce modificarile raman vizibile?
+}
+
+// ex9_capturare_referinta();
+
+
+/*========================================================
+  EXEMPLUL 10 - CAPTURARE MIXTA
+========================================================*/
+
+void ex10_capturare_mixta() {
+
+    int x = 10;
+    int y = 20;
+    int z = 30;
+
+    auto f = [=, &x]() {
+        x += 5;
 
         std::cout
-            << "Prins: "
-            << x
+            << "x = " << x
+            << ", y = " << y
+            << ", z = " << z
             << '\n';
-    }
+    };
+
+    y = 100;
+    z = 200;
+
+    f();
+
+    // Intrebari:
+    // 1. Care variabila este capturata prin referinta?
+    // 2. De ce y si z pastreaza valorile initiale?
+    // 3. Cum am scrie capturarea folosind [&, y, z]?
 }
 
-// ex2_throw_double();
+// ex10_capturare_mixta();
 
 
 /*========================================================
-  EXEMPLUL 3 - EXCEPȚIE DE TIP const char*
+  EXEMPLUL 11 - MUTABLE
 ========================================================*/
 
-void ex3_throw_char_ptr() {
+void ex11_mutable() {
 
-    try {
+    int x = 10;
 
-        throw "Fisier inexistent";
-    }
-    catch (const char* mesaj) {
+    auto f = [x]() mutable {
+        x += 5;
 
-        std::cout
-            << mesaj
-            << '\n';
-    }
+        std::cout << x << '\n';
+    };
+
+    f();
+    f();
+
+    std::cout << "Original: " << x << '\n';
+
+    // Intrebari:
+    // 1. Ce se afiseaza la cele doua apeluri?
+    // 2. De ce x original ramane 10?
+    // 3. Ce eroare apare daca eliminam mutable?
 }
 
-// ex3_throw_char_ptr();
+// ex11_mutable();
 
 
 /*========================================================
-  EXEMPLUL 4 - STRING
+  EXEMPLUL 12 - LAMBDA CU TIP RETURNAT EXPLICIT
 ========================================================*/
 
-void ex4_throw_string() {
+void ex12_lambda_return() {
 
-    try {
+    auto impartire = [](double a, double b)
+        -> double {
 
-        throw std::string(
-            "Parola invalida"
-        );
-    }
-    catch (
-        const std::string& mesaj
-    ) {
+        return a / b;
+    };
 
-        std::cout
-            << mesaj
-            << '\n';
-    }
+    std::cout << impartire(10, 4) << '\n';
+
+    // Intrebari:
+    // 1. Ce reprezinta -> double?
+    // 2. Este obligatoriu aici?
+    // 3. Ce se intampla daca parametrii sunt int?
 }
 
-// ex4_throw_string();
+// ex12_lambda_return();
 
 
 /*========================================================
-  EXEMPLUL 5 - EXECUȚIA TRY-CATCH
+  EXEMPLUL 13 - STD::SORT CU LAMBDA
 ========================================================*/
 
-void ex5_flux_executie() {
-
-    try {
-
-        std::cout << "A\n";
-
-        throw 10;
-
-        // Se execută?
-        std::cout << "B\n";
-    }
-    catch (int) {
-
-        std::cout << "C\n";
-    }
-
-    std::cout << "D\n";
-}
-
-/*
-Întrebare:
-Ce se afișează?
-
-Răspuns:
-A
-C
-D
-*/
-
-// ex5_flux_executie();
-
-
-/*========================================================
-  EXEMPLUL 6 - TIP GREȘIT
-========================================================*/
-
-void ex6_tip_gresit() {
-
-    try {
-
-        throw 10;
-    }
-
-    // Prinde excepția?
-    catch (double) {
-
-        std::cout
-            << "Prinsa\n";
-    }
-}
-
-/*
-Întrebare:
-Există catch compatibil?
-*/
-
-// ex6_tip_gresit();
-
-
-/*========================================================
-  EXEMPLUL 7 - runtime_error
-========================================================*/
-
-void ex7_runtime_error() {
-
-    try {
-
-        throw std::runtime_error(
-            "Conexiune esuata"
-        );
-    }
-    catch (
-        const std::runtime_error& e
-    ) {
-
-        std::cout
-            << e.what()
-            << '\n';
-    }
-}
-
-// ex7_runtime_error();
-
-
-/*========================================================
-  EXEMPLUL 8 - logic_error
-========================================================*/
-
-void ex8_logic_error() {
-
-    try {
-
-        throw std::logic_error(
-            "Index invalid"
-        );
-    }
-    catch (
-        const std::logic_error& e
-    ) {
-
-        std::cout
-            << e.what()
-            << '\n';
-    }
-}
-
-// ex8_logic_error();
-
-
-/*========================================================
-  EXEMPLUL 9 - PROPAGARE
-========================================================*/
-
-void f9() {
-
-    // Cine prinde excepția?
-
-    throw 10;
-}
-
-void g9() {
-
-    f9();
-}
-
-void ex9_propagare() {
-
-    try {
-
-        g9();
-    }
-    catch (int x) {
-
-        std::cout
-            << "Prins in ex9: "
-            << x
-            << '\n';
-    }
-}
-
-// ex9_propagare();
-
-
-/*========================================================
-  EXEMPLUL 10 - PROPAGARE PE MAI MULTE NIVELE
-========================================================*/
-
-void f10() {
-
-    throw std::runtime_error(
-        "Eroare"
-    );
-}
-
-void g10() {
-
-    f10();
-}
-
-void h10() {
-
-    g10();
-}
-
-void ex10_propagare_lant() {
-
-    try {
-
-        h10();
-    }
-    catch (
-        const std::runtime_error& e
-    ) {
-
-        std::cout
-            << e.what()
-            << '\n';
-    }
-}
-
-// ex10_propagare_lant();
-
-
-/*========================================================
-  EXEMPLUL 11 - EXCEPȚIE NETRATATĂ
-========================================================*/
-
-void ex11_netratata() {
-
-    throw 10;
-}
-
-/*
-Întrebare:
-Ce se întâmplă dacă
-apelăm funcția?
-
-Programul se oprește.
-*/
-
-// ex11_netratata();
-
-
-/*========================================================
-  EXEMPLUL 12 - MAI MULTE CATCH-URI
-========================================================*/
-
-void ex12_multiple_catch() {
-
-    try {
-
-        throw std::string(
-            "Salut"
-        );
-    }
-    catch (int) {
-
-        std::cout
-            << "int\n";
-    }
-    catch (double) {
-
-        std::cout
-            << "double\n";
-    }
-    catch (
-        const std::string&
-    ) {
-
-        std::cout
-            << "string\n";
-    }
-}
-
-/*
-Întrebare:
-Care catch se execută?
-*/
-
-// ex12_multiple_catch();
-
-
-/*========================================================
-  EXEMPLUL 13 - VALIDAREA INPUT-ULUI
-========================================================*/
-
-void ex13_input_invalid() {
-
-    int varsta = -5;
-
-    try {
-
-        if (varsta < 0) {
-
-            throw std::runtime_error(
-                "Varsta invalida"
-            );
+void ex13_sort_lambda() {
+
+    std::vector<int> v = {
+        7, 2, 9, 4, 1, 6
+    };
+
+    std::sort(
+        v.begin(),
+        v.end(),
+        [](int a, int b) {
+            return a > b;
         }
+    );
 
-        std::cout
-            << "OK\n";
+    for (int x : v) {
+        std::cout << x << ' ';
     }
-    catch (
-        const std::runtime_error& e
-    ) {
 
-        std::cout
-            << e.what()
-            << '\n';
-    }
+    std::cout << '\n';
+
+    // Intrebari:
+    // 1. De ce sortarea este descrescatoare?
+    // 2. Cum modificam lambda pentru ordine crescatoare?
+    // 3. Ce reprezinta v.begin() si v.end()?
 }
 
-// ex13_input_invalid();
+// ex13_sort_lambda();
 
 
 /*========================================================
-  EXEMPLUL 14 - DIVIZARE
+  EXEMPLUL 14 - STD::COUNT_IF
 ========================================================*/
 
-double imparte(
-    double a,
-    double b
-) {
+void ex14_count_if() {
 
-    if (b == 0) {
+    std::vector<int> v = {
+        3, 8, 12, 5, 14, 7, 20
+    };
 
-        throw std::runtime_error(
-            "Impartire la zero"
-        );
-    }
+    int nr = std::count_if(
+        v.begin(),
+        v.end(),
+        [](int x) {
+            return x > 10 && x % 2 == 0;
+        }
+    );
 
-    return a / b;
+    std::cout << "Numar elemente: " << nr << '\n';
+
+    // Intrebari:
+    // 1. Ce elemente sunt numarate?
+    // 2. Ce se intampla daca eliminam x > 10?
+    // 3. Cum numaram doar numerele impare?
 }
 
-void ex14_divizare() {
-
-    try {
-
-        std::cout
-            << imparte(10, 0)
-            << '\n';
-    }
-    catch (
-        const std::runtime_error& e
-    ) {
-
-        std::cout
-            << e.what()
-            << '\n';
-    }
-}
-
-// ex14_divizare();
+// ex14_count_if();
 
 
 /*========================================================
-  EXEMPLUL 15 - MOȘTENIREA EXCEPȚIILOR
+  EXEMPLUL 15 - STD::FIND_IF
 ========================================================*/
 
-class NetworkException {
+void ex15_find_if() {
+
+    std::vector<int> v = {
+        3, 7, 12, 5, 18
+    };
+
+    auto it = std::find_if(
+        v.begin(),
+        v.end(),
+        [](int x) {
+            return x > 10;
+        }
+    );
+
+    if (it != v.end()) {
+        std::cout << "Gasit: " << *it << '\n';
+    } else {
+        std::cout << "Nu exista\n";
+    }
+
+    // Intrebari:
+    // 1. De ce rezultatul este 12, nu 18?
+    // 2. Ce returneaza find_if?
+    // 3. De ce verificam it != v.end()?
+}
+
+// ex15_find_if();
+
+
+/*========================================================
+  EXEMPLUL 16 - SORTAREA OBIECTELOR CU LAMBDA
+========================================================*/
+
+class Student {
+public:
+    std::string nume;
+    double medie;
+
+    Student(std::string n, double m)
+        : nume(std::move(n)), medie(m) {
+    }
 };
 
-class TimeoutException
-    : public NetworkException {
-};
+void ex16_sort_studenti() {
 
-void ex15_mostenire_exceptii() {
+    std::vector<Student> studenti = {
+        Student("Ion", 8.5),
+        Student("Maria", 8.7),
+        Student("Andrei", 9.2)
+    };
 
-    try {
+    std::sort(
+        studenti.begin(),
+        studenti.end(),
+        [](const Student& a, const Student& b) {
+            return a.medie > b.medie;
+        }
+    );
 
-        throw TimeoutException();
-    }
-    catch (
-        const TimeoutException& e
-    ) {
-
+    for (const Student& s : studenti) {
         std::cout
-            << "Timeout\n";
+            << s.nume << " "
+            << s.medie << '\n';
     }
-    catch (
-        const NetworkException& e
-    ) {
 
-        std::cout
-            << "Network\n";
-    }
+    // Intrebari:
+    // 1. De ce transmitem Student prin const referinta?
+    // 2. Cum sortam alfabetic dupa nume?
+    // 3. Cum sortam crescator dupa medie?
 }
 
-// ex15_mostenire_exceptii();
+// ex16_sort_studenti();
 
 
 /*========================================================
-  EXEMPLUL 16 - ORDINEA CATCH-URILOR
+  EXEMPLUL 17 - LAMBDA TRANSMISA CA PARAMETRU
 ========================================================*/
 
-class AuthException {
-};
-
-class PasswordException
-    : public AuthException {
-};
-
-void ex16_ordinea_catchurilor() {
-
-    try {
-
-        throw PasswordException();
-    }
-    catch (
-        const AuthException& e
-    ) {
-
-        std::cout
-            << "Auth\n";
-    }
-    catch (
-        const PasswordException& e
-    ) {
-
-        std::cout
-            << "Password\n";
-    }
+template<typename F>
+void executa(F functie) {
+    functie();
 }
 
-/*
-Întrebare:
-Ce se afișează?
+void ex17_lambda_parametru() {
 
-Răspuns:
-Auth
-*/
+    int x = 10;
 
-// ex16_ordinea_catchurilor();
+    executa( [&](){
+        x *= 3;
+    });
+
+    std::cout << x << '\n';
+
+    // Intrebari:
+    // 1. Ce tip reprezinta F?
+    // 2. De ce folosim [&]?
+    // 3. Ce se intampla daca folosim [=]?
+}
+
+// ex17_lambda_parametru();
 
 
 /*========================================================
-  EXEMPLUL 17 - CONVERSIE INT -> FLOAT ?
+  EXEMPLUL 18 - LAMBDA CARE RETURNЕAZA O LAMBDA
 ========================================================*/
 
-void ex17_int_float() {
+auto creeaza_multiplicator(int factor) {
 
-    try {
-
-        throw 42;
-    }
-    catch (float x) {
-
-        std::cout
-            << "float\n";
-    }
-    catch (int x) {
-
-        std::cout
-            << "int\n";
-    }
+    return [=](int x) {
+        return x * factor;
+    };
 }
 
-// ex17_int_float();
+void ex18_lambda_returnata() {
 
+    auto dublu = creeaza_multiplicator(2);
+    auto triplu = creeaza_multiplicator(3);
 
-/*========================================================
-  EXEMPLUL 18 - CONVERSIE CHAR -> INT ?
-========================================================*/
+    std::cout << dublu(10) << '\n';
+    std::cout << triplu(10) << '\n';
 
-void ex18_char_int() {
-
-    try {
-
-        throw 'X';
-    }
-    catch (int x) {
-
-        std::cout
-            << "int\n";
-    }
-    catch (char x) {
-
-        std::cout
-            << "char\n";
-    }
+    // Intrebari:
+    // 1. Ce returneaza creeaza_multiplicator?
+    // 2. De ce capturam factor prin valoare?
+    // 3. Ce problema ar aparea daca am captura
+    //    factor prin referinta?
 }
 
-// ex18_char_int();
+// ex18_lambda_returnata();
 
 
-/*========================================================
-  EXEMPLUL 19 - DERIVATĂ PRINSĂ CA BAZĂ
-========================================================*/
-
-class InputException {
-};
-
-class InvalidEmailException
-    : public InputException {
-};
-
-void ex19_prinsa_ca_baza() {
-
-    try {
-
-        throw InvalidEmailException();
-    }
-    catch (
-        const InputException& e
-    ) {
-
-        std::cout
-            << "InputException\n";
-    }
-}
-
-// ex19_prinsa_ca_baza();
 
 
-/*========================================================
-  EXEMPLUL 20 - EXCEPTION STANDARD
-========================================================*/
-
-void ex20_exception() {
-
-    try {
-
-        throw std::runtime_error(
-            "Database timeout"
-        );
-    }
-    catch (
-        const std::exception& e
-    ) {
-
-        std::cout
-            << e.what()
-            << '\n';
-    }
-}
-
-// ex20_exception();
 
 
-/*========================================================
-  MAIN
-========================================================*/
+
 
 int main() {
 
-    // ex1_throw_int();
+    // ex1_function_template();
+    // ex2_template_doua_tipuri();
+    // ex3_class_template();
+    // ex4_specializare();
+    // ex5_template_mostenire();
+    // ex6_polimorfism();
+    // ex7_lambda_simpla();
+    // ex8_capturare_valoare();
+    // ex9_capturare_referinta();
+    // ex10_capturare_mixta();
+    // ex11_mutable();
+    // ex12_lambda_return();
+    // ex13_sort_lambda();
+    // ex14_count_if();
+    // ex15_find_if();
+    // ex16_sort_studenti();
+    // ex17_lambda_parametru();
+    // ex18_lambda_returnata();
 
-    // ex2_throw_double();
+    int optiune;
 
-    // ex3_throw_char_ptr();
+    while (true) {
 
-    // ex4_throw_string();
+        std::cout << "\n========== MENIU TUTORIAT POO ==========\n";
+        std::cout << " 1. Function Template\n";
+        std::cout << " 2. Template cu doua tipuri\n";
+        std::cout << " 3. Class Template\n";
+        std::cout << " 4. Specializarea template-urilor\n";
+        std::cout << " 5. Template si mostenire\n";
+        std::cout << " 6. Polimorfism static vs dinamic\n";
+        std::cout << " 7. Lambda simpla\n";
+        std::cout << " 8. Capturare prin valoare\n";
+        std::cout << " 9. Capturare prin referinta\n";
+        std::cout << "10. Capturare mixta\n";
+        std::cout << "11. Mutable\n";
+        std::cout << "12. Lambda cu tip returnat explicit\n";
+        std::cout << "13. Sort cu Lambda\n";
+        std::cout << "14. Count_if\n";
+        std::cout << "15. Find_if\n";
+        std::cout << "16. Sortarea studentilor\n";
+        std::cout << "17. Lambda transmisa ca parametru\n";
+        std::cout << "18. Lambda care returneaza Lambda\n";
+        std::cout << " 0. Iesire\n";
+        std::cout << "========================================\n";
 
-    // ex5_flux_executie();
+        std::cout << "Ce exercitiu vrei sa rulezi: ";
 
-    // ex6_tip_gresit();
+        if (!(std::cin >> optiune)) {
+            std::cout << "Introdu un numar valid!\n";
 
-    // ex7_runtime_error();
+            std::cin.clear();
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(),
+                '\n'
+            );
 
-    // ex8_logic_error();
+            continue;
+        }
 
-    // ex9_propagare();
+        if (optiune == 0) {
+            std::cout << "Program incheiat.\n";
+            break;
+        }
 
-    // ex10_propagare_lant();
+        std::cout << "\n========== REZULTAT ==========\n\n";
 
-    // ex11_netratata();
+        switch (optiune) {
 
-    // ex12_multiple_catch();
+            case 1:
+                ex1_function_template();
+                break;
 
-    // ex13_input_invalid();
+            case 2:
+                ex2_template_doua_tipuri();
+                break;
 
-    // ex14_divizare();
+            case 3:
+                ex3_class_template();
+                break;
 
-    // ex15_mostenire_exceptii();
+            case 4:
+                ex4_specializare();
+                break;
 
-    // ex16_ordinea_catchurilor();
+            case 5:
+                ex5_template_mostenire();
+                break;
 
-    // ex17_int_float();
+            case 6:
+                ex6_polimorfism();
+                break;
 
-    // ex18_char_int();
+            case 7:
+                ex7_lambda_simpla();
+                break;
 
-    // ex19_prinsa_ca_baza();
+            case 8:
+                ex8_capturare_valoare();
+                break;
 
-    // ex20_exception();
+            case 9:
+                ex9_capturare_referinta();
+                break;
+
+            case 10:
+                ex10_capturare_mixta();
+                break;
+
+            case 11:
+                ex11_mutable();
+                break;
+
+            case 12:
+                ex12_lambda_return();
+                break;
+
+            case 13:
+                ex13_sort_lambda();
+                break;
+
+            case 14:
+                ex14_count_if();
+                break;
+
+            case 15:
+                ex15_find_if();
+                break;
+
+            case 16:
+                ex16_sort_studenti();
+                break;
+
+            case 17:
+                ex17_lambda_parametru();
+                break;
+
+            case 18:
+                ex18_lambda_returnata();
+                break;
+
+            default:
+                std::cout << "Exercitiu inexistent!\n";
+                break;
+        }
+
+        std::cout << "\n==============================\n";
+    }
 
     return 0;
 }
